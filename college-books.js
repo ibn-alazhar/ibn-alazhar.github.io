@@ -486,8 +486,13 @@
       '    </div>',
       '  </div>',
       '  <div>',
-      '    <label style="display:block;font-size:10.5px;font-weight:800;margin-bottom:3px;">رابط ملف PDF *</label>',
-      '    <input id="iaCbUrlInput" type="text" required placeholder="pdfs/book.pdf أو رابط مباشر ينتهي بـ .pdf" class="ia-cb-input" />',
+      '    <label style="display:block;font-size:10.5px;font-weight:800;margin-bottom:3px;">ملف الكتاب PDF *</label>',
+      '    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px;">',
+      '      <label for="iaCbFileInput" class="ia-cb-filter-pill" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#5B1A2A;color:#F0D594;border-color:#C8A25A;"><span>رفع ملف PDF من موبايلك</span></label>',
+      '      <input id="iaCbFileInput" type="file" accept="application/pdf,.pdf" style="display:none;" />',
+      '      <span id="iaCbUploadHint" style="font-size:11px;color:var(--muted,#7A6369);">أو الصق رابطاً مباشراً بالأسفل</span>',
+      '    </div>',
+      '    <input id="iaCbUrlInput" type="text" required placeholder="سيتم تعبئته تلقائياً بعد الرفع — أو الصق رابط PDF" class="ia-cb-input" />',
       '  </div>',
       '  <div>',
       '    <label style="display:block;font-size:10.5px;font-weight:800;margin-bottom:3px;">وصف مختصر (اختياري)</label>',
@@ -524,6 +529,35 @@
     }
 
     cancelBtn.addEventListener('click', resetForm);
+
+    var fileInp = document.getElementById('iaCbFileInput');
+    var upHint = document.getElementById('iaCbUploadHint');
+    if (fileInp) {
+      fileInp.addEventListener('change', async function () {
+        var f = fileInp.files && fileInp.files[0];
+        if (!f) return;
+        if (typeof window.__iaUploadPdfToSupabase !== 'function') {
+          upHint.textContent = 'خدمة الرفع غير جاهزة حالياً';
+          return;
+        }
+        saveBtn.disabled = true;
+        upHint.textContent = 'جاري رفع «' + f.name + '»...';
+        try {
+          var pubUrl = await window.__iaUploadPdfToSupabase(f, function (m) { upHint.textContent = m; });
+          document.getElementById('iaCbUrlInput').value = pubUrl;
+          var tInp = document.getElementById('iaCbTitleInput');
+          if (tInp && !tInp.value.trim()) {
+            tInp.value = f.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim();
+          }
+          upHint.textContent = '✓ تم رفع الملف بنجاح — اضغط «إضافة الكتاب» للحفظ';
+        } catch (err) {
+          upHint.textContent = (err && err.message) ? err.message : 'تعذّر رفع الملف';
+        } finally {
+          saveBtn.disabled = false;
+          fileInp.value = '';
+        }
+      });
+    }
 
     card.querySelectorAll('[data-cb-fyear]').forEach(function (fb) {
       fb.addEventListener('click', function () {
