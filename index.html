@@ -378,14 +378,14 @@
     }
     #iaSplash.ia-splash-hide {
       opacity: 0;
-      transform: scale(1.03);
+      transform: none;
       pointer-events: none;
     }
     #iaSplash .ia-splash-bg {
       position: absolute;
-      inset: -6%;
+      inset: 0;
       background: url('bg-azhar.jpg') center center / cover no-repeat;
-      animation: iaKenBurns 11s ease-in-out infinite alternate;
+      animation: none; transform: none;
       transform-origin: center center;
       will-change: transform;
       filter: saturate(1.08) brightness(0.72);
@@ -479,9 +479,7 @@
       font-size: 10.5px;
       color: rgba(251,244,230,0.68);
     }
-    @keyframes iaKenBurns {
-      0%   { transform: scale(1.00) translate3d(0%, 0%, 0); }
-      50%  { transform: scale(1.10) translate3d(-1.5%, -1%, 0); }
+    @keyframes iaKenBurns { 0%, 100% { transform: none; } }
       100% { transform: scale(1.14) translate3d(1.5%, 0.8%, 0); }
     }
     @keyframes iaFloatMote {
@@ -495,8 +493,8 @@
       50%      { box-shadow: 0 0 0 16px rgba(217,181,108,0.22), 0 22px 54px rgba(0,0,0,0.6); }
     }
     @keyframes iaSplashRise {
-      0%   { opacity: 0; transform: translateY(18px) scale(0.96); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
+      0%   { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
     }
     @keyframes iaSplashProgress {
       0%   { transform: translateX(180%); }
@@ -551,16 +549,16 @@
   <div id="scrollProgressBar" class="fixed top-0 right-0 h-[2.5px] z-[80] transition-all duration-150 pointer-events-none" style="width:0%;background:linear-gradient(90deg,#C8A25A,#F0CF9B,#C8A25A);"></div>
 
   <!-- STUDENT REGISTRATION GATE (Royal Burgundy & Champagne Gold Modern Welcome) -->
-  <div id="studentGate" class="fixed inset-0 z-[60] hidden flex-col items-center justify-start sm:justify-center overflow-y-auto px-4 py-8 sm:py-10" style="background: radial-gradient(ellipse 85% 55% at 50% 0%, rgba(217,181,108,0.20) 0%, rgba(91,26,42,0.18) 45%, transparent 72%), linear-gradient(160deg, #2A0B14 0%, #4A1523 48%, #1A070D 100%);">
+  <div id="studentGate" class="fixed inset-0 z-[60] hidden flex-col items-center justify-start overflow-y-auto px-4 py-5 sm:py-8" style="background: radial-gradient(ellipse 85% 55% at 50% 0%, rgba(217,181,108,0.20) 0%, rgba(91,26,42,0.18) 45%, transparent 72%), linear-gradient(160deg, #2A0B14 0%, #4A1523 48%, #1A070D 100%);">
     <!-- Subtle decorative aura -->
     <div class="pointer-events-none fixed inset-0 overflow-hidden">
       <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full opacity-20 blur-3xl" style="background:#D9B56C;"></div>
       <div class="absolute -bottom-24 -left-24 w-80 h-80 rounded-full opacity-20 blur-3xl" style="background:#9E3A50;"></div>
     </div>
 
-    <div class="relative w-full max-w-md my-auto">
+    <div class="relative w-full max-w-md mt-2 mb-6 sm:my-auto">
       <!-- Brand Crest Header -->
-      <div class="flex flex-col items-center text-center mb-6">
+      <div class="flex flex-col items-center text-center mb-4">
         <div class="relative mb-3.5">
           <div class="w-20 h-20 rounded-3xl p-1 shadow-[0_14px_40px_rgba(217,181,108,0.32)]" style="background:linear-gradient(135deg,#F0CF9B,#C8A25A,#7A5828);">
             <img src="icon-192.png" alt="ابن الأزهر" class="w-full h-full rounded-[20px] object-cover" />
