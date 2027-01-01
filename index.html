@@ -568,6 +568,64 @@
     }
   </style>
 
+  <style id="iaRoyalBgV72">
+    /* Full-quality calm Al-Azhar architectural backdrop (no body transform so fixed bottom nav stays pinned) */
+    body {
+      background-color: #FAF6F1;
+      position: relative;
+    }
+    html.dark body {
+      background-color: #120A0D;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image: url("bg-azhar.jpg");
+      background-size: cover;
+      background-position: center 22%;
+      background-repeat: no-repeat;
+      opacity: 0.17;
+      filter: saturate(0.88);
+    }
+    html.dark body::before {
+      opacity: 0.14;
+      filter: brightness(0.65) saturate(0.85);
+    }
+    /* Soft warm frosted veil so cards pop gently above the calm backdrop */
+    .card, .p36-card {
+      background-color: rgba(255, 253, 251, 0.88) !important;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    html.dark .card, html.dark .p36-card {
+      background-color: rgba(27, 16, 20, 0.86) !important;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    /* Fix #homeOpenCollegeBooksBtn contrast (prevent white .card override) */
+    #homeOpenCollegeBooksBtn {
+      background: linear-gradient(135deg, #5B1A2A 0%, #3E101C 100%) !important;
+      border: 1px solid rgba(200, 162, 90, 0.58) !important;
+      color: #FAF6F1 !important;
+      box-shadow: 0 8px 22px rgba(48, 12, 22, 0.18) !important;
+    }
+    #homeOpenCollegeBooksBtn .font-display { color: #FAF6F1 !important; }
+    #homeOpenCollegeBooksBtn #homeCollegeBooksCount { color: #F0D594 !important; }
+    /* Fix #homeOpenAssistantBtn luminous gold spark icon contrast */
+    #homeOpenAssistantBtn .ico3d {
+      background: rgba(240, 213, 148, 0.18) !important;
+      border: 1px solid rgba(240, 213, 148, 0.38) !important;
+      color: #F0D594 !important;
+    }
+    #homeOpenAssistantBtn .ico3d svg {
+      color: #F0D594 !important;
+      fill: #F0D594 !important;
+      opacity: 1 !important;
+    }
+  </style>
 </head>
 <body class="min-h-screen antialiased pb-24 md:pb-10">
 
