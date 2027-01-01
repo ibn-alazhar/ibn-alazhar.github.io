@@ -124,9 +124,12 @@
           '<div style="font-size:13.5px;font-weight:900;">تطبيقات وأدوات إدارة ابن الأزهر</div>',
           '<div style="font-size:10.5px;color:#E7CFA2;">اضغط على أي تطبيق لفتحه فوراً فوق الخلفية الملكية</div>',
         '</div>',
-        '<button type="button" id="iaLauncherWpBtn" style="padding:6px 10px;border-radius:10px;border:1px solid rgba(217,181,108,0.5);background:rgba(217,181,108,0.18);color:#F7E5BF;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;">الخلفية</button>',
+        '<div style="display:flex;gap:6px;flex-shrink:0;">' +
+          '<button type="button" id="iaLauncherWpBtn" style="padding:6px 10px;border-radius:10px;border:1px solid rgba(217,181,108,0.5);background:rgba(217,181,108,0.18);color:#F7E5BF;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;">الخلفية</button>' +
+          '<button type="button" id="iaLauncherToggleBtn" style="padding:6px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.28);background:rgba(255,255,255,0.10);color:#F7E5BF;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;">طيّ</button>' +
+        '</div>',
       '</div>',
-      '<div class="ia-apps-grid">',
+      '<div id="iaAppsGridBody" class="ia-apps-grid">',
         APPS.map(function (a, i) {
           return '<button type="button" class="ia-app-tile" data-ia-app="' + i + '">' +
             '<span class="ia-app-ico">' + a.ico + '</span>' +
@@ -139,6 +142,15 @@
     main.insertBefore(box, main.firstChild);
 
     document.getElementById('iaLauncherWpBtn').addEventListener('click', openWallpaperPicker);
+    var tBtn = document.getElementById('iaLauncherToggleBtn');
+    var gBody = document.getElementById('iaAppsGridBody');
+    if (tBtn && gBody) {
+      tBtn.addEventListener('click', function () {
+        var hidden = gBody.style.display === 'none';
+        gBody.style.display = hidden ? '' : 'none';
+        tBtn.textContent = hidden ? 'طيّ' : 'عرض';
+      });
+    }
     box.querySelectorAll('[data-ia-app]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var a = APPS[Number(btn.dataset.iaApp)];
