@@ -527,10 +527,30 @@
       height: auto;
       touch-action: pan-y pinch-zoom;
     }
-    #studentGate {
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior-y: contain;
-      touch-action: pan-y;
+    #studentGate:not(.hidden) {
+      display: block !important;
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+      overscroll-behavior-y: contain !important;
+      touch-action: pan-y !important;
+      padding: 20px 16px 64px 16px !important;
+      box-sizing: border-box !important;
+    }
+    #studentGate.hidden {
+      display: none !important;
+    }
+    #studentGate .ia-gate-inner {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto 32px auto !important;
     }
     #iaSplash.ia-splash-hide {
       pointer-events: none !important;
@@ -587,12 +607,12 @@
   <!-- STUDENT REGISTRATION GATE (Royal Burgundy & Champagne Gold Modern Welcome) -->
   <div id="studentGate" class="fixed inset-0 z-[60] hidden flex-col items-center justify-start overflow-y-auto px-4 py-5 sm:py-8" style="background: radial-gradient(ellipse 85% 55% at 50% 0%, rgba(217,181,108,0.20) 0%, rgba(91,26,42,0.18) 45%, transparent 72%), linear-gradient(160deg, #2A0B14 0%, #4A1523 48%, #1A070D 100%);">
     <!-- Subtle decorative aura -->
-    <div class="pointer-events-none fixed inset-0 overflow-hidden">
+    <div class="pointer-events-none absolute inset-0 overflow-hidden" style="z-index:0;">
       <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full opacity-20 blur-3xl" style="background:#D9B56C;"></div>
       <div class="absolute -bottom-24 -left-24 w-80 h-80 rounded-full opacity-20 blur-3xl" style="background:#9E3A50;"></div>
     </div>
 
-    <div class="relative w-full max-w-md mt-2 mb-6 sm:my-auto">
+    <div class="ia-gate-inner relative w-full max-w-md" style="z-index:1;">
       <!-- Brand Crest Header -->
       <div class="flex flex-col items-center text-center mb-4">
         <div class="relative mb-3.5">
