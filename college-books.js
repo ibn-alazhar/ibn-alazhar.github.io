@@ -387,7 +387,8 @@
             (b.desc ? '      <div style="font-size:11.5px;color:var(--muted,#7A6369);margin-top:5px;line-height:1.5;">' + esc(b.desc) + '</div>' : ''),
             '    </div>',
             '  </div>',
-            '  <div style="display:flex;align-items:center;justify-content:flex-end;">',
+            '  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">',
+            '    <button type="button" class="ia-cb-filter-pill" data-cb-share="' + esc(b.id) + '">مشاركة الرابط</button>',
             '    <button type="button" class="ia-cb-read-btn" data-cb-read="' + esc(b.id) + '">',
             '      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
             '      <span>قراءة الكتاب داخل المنصة</span>',
@@ -396,6 +397,17 @@
             '</div>'
           ].join('');
         }).join('') + '</div>';
+        box.querySelectorAll('[data-cb-share]').forEach(function (sb) {
+          sb.addEventListener('click', function () {
+            var id = sb.getAttribute('data-cb-share');
+            var link = window.location.origin + window.location.pathname + '?book=' + encodeURIComponent(id);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(link).then(function () { showToast('تم نسخ رابط الكتاب للمشاركة ✓'); }).catch(function () { prompt('انسخ رابط الكتاب:', link); });
+            } else {
+              prompt('انسخ رابط الكتاب:', link);
+            }
+          });
+        });
         box.querySelectorAll('[data-cb-read]').forEach(function (rb) {
           rb.addEventListener('click', function () {
             var id = rb.getAttribute('data-cb-read');
@@ -423,7 +435,7 @@
       subEl.textContent = 'قراءة مباشرة داخل المنصة';
       backBtn.style.display = 'inline-flex';
       var src = toEmbedUrl(state.activeBook.url);
-      body.innerHTML = '<iframe src="' + esc(src) + '" title="' + esc(state.activeBook.title || 'PDF') + '" style="width:100%;height:100%;border:1px solid var(--border,#E5D7CC);border-radius:14px;background:#fff;flex:1;" allow="autoplay"></iframe>';
+      body.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px 8px;font-size:11px;color:var(--muted,#7A6369);flex-shrink:0;"><span>لو لم يظهر الملف على هاتفك، افتحه مباشرة:</span><a href="' + esc(state.activeBook.url) + '" target="_blank" rel="noopener" class="ia-cb-filter-pill" style="text-decoration:none;">فتح في تبويب ↗</a></div><iframe src="' + esc(src) + '" title="' + esc(state.activeBook.title || 'PDF') + '" style="width:100%;height:100%;border:1px solid var(--border,#E5D7CC);border-radius:14px;background:#fff;flex:1;" allow="autoplay"></iframe>';
     }
   }
 
@@ -670,7 +682,23 @@
       bindHomeButton();
       state.books = readCache();
       updateHomeCountBadge();
-      fetchBooks();
+      fetchBooks().then(function (list) {
+        try {
+          var bp = new URLSearchParams(window.location.search).get('book');
+          if (bp && Array.isArray(list)) {
+            var hit = list.find(function (x) { return String(x.id) === String(bp); });
+            if (hit) {
+              ensureStudentModal();
+              state.selectedFacultyId = hit.facultyId || 'arabic';
+              state.selectedYearId = hit.yearId || 'y1';
+              state.activeBook = hit;
+              state.step = 'viewer';
+              document.getElementById('iaCollegeBooksModal').classList.add('open');
+              renderStudentModal();
+            }
+          }
+        } catch (e) {}
+      });
     }
   }
 
