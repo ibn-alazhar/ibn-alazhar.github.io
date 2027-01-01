@@ -3,7 +3,7 @@
   'use strict';
 
   var MAIN_API = 'https://api.restful-api.dev/objects/ff808181a2289a8e01a2ca55602e727c';
-  var VERSION = 'v66';
+  var VERSION = 'v67';
 
   var SVG = {
     book: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
@@ -61,7 +61,7 @@
       '.ia-collapse-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(200,162,90,.38); background: linear-gradient(135deg, #FFFBF7, #F7EFE7); color: #5B1A2A; font-size: 12.5px; font-weight: 800; cursor: pointer; }',
       '.ia-collapse-body { margin-top: 8px; display: none; }',
       '.ia-collapse-body.open { display: block; }',
-      '.ia-sa-overlay { position: fixed; inset: 0; z-index: 98; background: rgba(20,6,12,.72); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 12px; }',
+      '.ia-sa-overlay { position: fixed; inset: 0; z-index: 9995; background: rgba(20,6,12,.72); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 12px; }',
       '.ia-sa-overlay.open { display: flex; }',
       '.ia-sa-box { width: 100%; max-width: 680px; max-height: 92vh; overflow-y: auto; background: #FFFDFB; border: 1px solid rgba(200,162,90,.55); border-radius: 24px; padding: 18px; box-shadow: 0 24px 60px rgba(0,0,0,.35); }',
       '.ia-sa-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }',
