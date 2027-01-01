@@ -178,7 +178,11 @@
       if (!window.confirm('هل أنت متأكد؟ ستُقفل المنصة لمدة ' + mins + ' دقيقة ولن تستطيع الرجوع قبل انتهاء الوقت.')) return;
       modal.classList.add('hidden');
       modal.classList.remove('flex');
-      startFocusLock(mins);
+      var sd = document.getElementById('sideDrawer');
+      var so = document.getElementById('sideDrawerOverlay');
+      if (sd) sd.classList.add('translate-x-full');
+      if (so) so.classList.add('hidden');
+      startFocusLock(Math.max(1, Math.min(240, Math.round(mins))));
     });
   }
 
