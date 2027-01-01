@@ -1,0 +1,125 @@
+/* ابن الأزهر — Supabase Cloud Bridge + Direct PDF Storage Upload (v76) */
+(function () {
+  'use strict';
+
+  var SB_URL = 'https://yvevhugdaarzgfrshhue.supabase.co';
+  var SB_KEY = 'sb_publishable_SYQFWFmrBffOGsOYQgv2HA_HePL-YU3';
+  var SB_BUCKET = 'pdfs';
+
+  var MAIN_LEGACY_ID = 'ff808181a2289a8e01a2ca55602e727c';
+  var STUDENTS_LEGACY_ID = 'ff808181a2289a8e01a2ca5b037972a0';
+
+  window.IA_SUPABASE = { url: SB_URL, key: SB_KEY, bucket: SB_BUCKET };
+
+  function sbHeaders(extra) {
+    var h = {
+      'apikey': SB_KEY,
+      'Authorization': 'Bearer ' + SB_KEY
+    };
+    if (extra) {
+      Object.keys(extra).forEach(function (k) { h[k] = extra[k]; });
+    }
+    return h;
+  }
+
+  /* Direct PDF Upload to Supabase Storage bucket `pdfs` */
+  window.__iaUploadPdfToSupabase = async function (file, onProgress) {
+    if (!file) throw new Error('لم يتم اختيار ملف');
+    var cleanName = String(file.name || 'book.pdf')
+      .replace(/\s+/g, '_')
+      .replace(/[^\w\-.]/g, '');
+    if (!cleanName.toLowerCase().endsWith('.pdf')) cleanName += '.pdf';
+    var objectPath = Date.now() + '_' + cleanName;
+    if (typeof onProgress === 'function') onProgress('جاري رفع الملف إلى Supabase...');
+    var upUrl = SB_URL + '/storage/v1/object/' + SB_BUCKET + '/' + encodeURIComponent(objectPath);
+    var res = await fetch(upUrl, {
+      method: 'POST',
+      headers: sbHeaders({ 'Content-Type': file.type || 'application/pdf', 'x-upsert': 'true' }),
+      body: file
+    });
+    if (!res.ok) {
+      var errTxt = await res.text().catch(function () { return ''; });
+      throw new Error('تعذّر الرفع (' + res.status + '): تأكد من تشغيل كود SQL في Supabase. ' + errTxt.slice(0, 120));
+    }
+    return SB_URL + '/storage/v1/object/public/' + SB_BUCKET + '/' + encodeURIComponent(objectPath);
+  };
+
+  /* Transparent fetch bridge: routes restful-api.dev calls to Supabase `platform_kv` with safe fallback */
+  var origFetch = window.fetch.bind(window);
+  var sbReady = true; /* Auto-drops to fallback only if table isn't created yet (PGRST205) */
+
+  function mapLegacyKey(urlStr) {
+    if (urlStr.indexOf(MAIN_LEGACY_ID) !== -1) return { key: 'main', name: 'ibn_alazhar_main' };
+    if (urlStr.indexOf(STUDENTS_LEGACY_ID) !== -1) return { key: 'students', name: 'ibn_alazhar_students' };
+    return null;
+  }
+
+  function makeJsonResponse(obj, status) {
+    return new Response(JSON.stringify(obj), {
+      status: status || 200,
+      headers: { 'Content-Type': 'application/json; charset=utf-8' }
+    });
+  }
+
+  window.fetch = async function (input, init) {
+    var urlStr = typeof input === 'string' ? input : (input && input.url) || '';
+    var target = urlStr.indexOf('api.restful-api.dev/objects/') !== -1 ? mapLegacyKey(urlStr) : null;
+
+    if (!target || !sbReady) {
+      return origFetch(input, init);
+    }
+
+    var method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+
+    try {
+      if (method === 'GET') {
+        var r = await origFetch(
+          SB_URL + '/rest/v1/platform_kv?key=eq.' + encodeURIComponent(target.key) + '&select=key,value',
+          { method: 'GET', headers: sbHeaders(), cache: 'no-store' }
+        );
+        if (r.status === 404) {
+          sbReady = false;
+          return origFetch(input, init);
+        }
+        if (!r.ok) return origFetch(input, init);
+        var rows = await r.json();
+        if (Array.isArray(rows) && rows.length > 0 && rows[0] && rows[0].value) {
+          return makeJsonResponse({ id: target.key, name: target.name, data: rows[0].value }, 200);
+        }
+        /* Table exists but row is empty yet -> read legacy data safely */
+        return origFetch(input, init);
+      }
+
+      if (method === 'PUT' || method === 'POST') {
+        var rawBody = init && init.body ? init.body : '{}';
+        var parsed = typeof rawBody === 'string' ? JSON.parse(rawBody) : rawBody;
+        var dataPayload = (parsed && parsed.data !== undefined) ? parsed.data : parsed;
+        var wr = await origFetch(
+          SB_URL + '/rest/v1/platform_kv?on_conflict=key',
+          {
+            method: 'POST',
+            headers: sbHeaders({
+              'Content-Type': 'application/json',
+              'Prefer': 'resolution=merge-duplicates,return=representation'
+            }),
+            body: JSON.stringify([{
+              key: target.key,
+              value: dataPayload,
+              updated_at: new Date().toISOString()
+            }])
+          }
+        );
+        if (wr.status === 404) {
+          sbReady = false;
+          return origFetch(input, init);
+        }
+        if (!wr.ok) return origFetch(input, init);
+        return makeJsonResponse({ id: target.key, name: target.name, data: dataPayload }, 200);
+      }
+    } catch (e) {
+      return origFetch(input, init);
+    }
+
+    return origFetch(input, init);
+  };
+})();
