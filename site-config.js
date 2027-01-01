@@ -60,6 +60,7 @@
         subtitle: typeof b.subtitle === 'string' ? b.subtitle.trim() : '',
         gateWelcome: typeof b.gateWelcome === 'string' ? b.gateWelcome.trim() : ''
       },
+      theme: src.theme && typeof src.theme === 'object' ? src.theme : null,
       customSections: Array.isArray(src.customSections) ? src.customSections : []
     };
   }
@@ -212,7 +213,15 @@
     }
   }
 
+  function applyTheme(theme) {
+    if (!theme || typeof theme !== 'object') return;
+    var root = document.documentElement;
+    if (theme.primary) root.style.setProperty('--primary', theme.primary);
+    if (theme.gold) root.style.setProperty('--gold', theme.gold);
+  }
+
   function applyConfig(cfg) {
+    applyTheme(cfg.theme);
     applyFeatureFlags(cfg.features);
     applyBranding(cfg.branding);
     renderCustomSections(cfg.customSections);
