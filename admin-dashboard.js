@@ -3,7 +3,7 @@
   'use strict';
 
   var MAIN_API = 'https://api.restful-api.dev/objects/ff808181a2289a8e01a2ca55602e727c';
-  var VERSION = 'v63';
+  var VERSION = 'v66';
 
   var SVG = {
     book: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
@@ -125,8 +125,7 @@
         } else if (act === 'super') {
           openSuperAdminCenter();
         } else if (act === 'cfg') {
-          var cb = document.getElementById('iaSiteConfigBtn');
-          if (cb) cb.click();
+          if (window.__iaOpenSiteConfig) window.__iaOpenSiteConfig();
         } else if (act === 'logout') {
           logoutBtn.click();
         }
@@ -308,7 +307,13 @@
     });
     box.querySelectorAll('[data-proxy-click]').forEach(function (b) {
       b.addEventListener('click', function () {
-        var target = document.getElementById(b.dataset.proxyClick);
+        var id = b.dataset.proxyClick;
+        if (id === 'iaSiteConfigBtn' && window.__iaOpenSiteConfig) { window.__iaOpenSiteConfig(); return; }
+        if (id === 'iaSelfHealBtn' && window.__iaRunSelfHeal) { window.__iaRunSelfHeal(); return; }
+        if (id === 'iaMaintBtn' && window.__iaOpenMaint) { window.__iaOpenMaint(); return; }
+        if (id === 'iaBackupBtn' && window.__iaDownloadBackup) { window.__iaDownloadBackup(); return; }
+        if (id === 'iaSecLogBtn' && window.__iaOpenSecLog) { window.__iaOpenSecLog(); return; }
+        var target = document.getElementById(id);
         if (target) target.click();
       });
     });
@@ -429,6 +434,7 @@
     return false;
   }
 
+  window.__iaOpenSuperAdmin = openSuperAdminCenter;
   async function openSuperAdminCenter() {
     var ok = await requireMasterSafe('الدخول إلى إدارة المميزات والتطوير (Super Admin)');
     if (!ok) return;
