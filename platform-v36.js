@@ -225,7 +225,7 @@
           <h3 class="text-[11px] font-extrabold text-[#5B1A2A] dark:text-[#E7C885]">أقسام جديدة</h3>
           <button type="button" data-p36-all="1" class="text-[11px] font-bold text-[#C8A25A]">كل الأقسام ←</button>
         </div>
-        <div class="grid grid-cols-3 gap-2">
+        <div class="grid ${newlyAdded.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} gap-2">
           ${newlyAdded.map(s => `
             <button type="button" data-p36-go="${s.id}" class="p36-card px-2 py-3 text-center flex flex-col items-center justify-center gap-1.5">
               <span class="w-10 h-10 rounded-xl inline-flex items-center justify-center" style="background:rgba(91,26,42,.06);color:#5B1A2A;border:1px solid rgba(91,26,42,.12)">${lineSvg(s.id, 20)}</span>
