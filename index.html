@@ -1026,7 +1026,38 @@
         </div>
       </div>
 
-      <div id="coursesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <!-- Folder View: مواد كلية اللغة العربية -->
+      <div id="coursesFolderView" class="space-y-3">
+        <button type="button" id="openArabicFacultyFolderBtn" class="w-full card rounded-2xl p-5 text-right flex items-center justify-between gap-4 border-[#C8A25A]/50 hover:border-[#C8A25A] hover:shadow-md active:scale-[0.99] transition group">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="w-13 h-13 rounded-2xl shrink-0 flex items-center justify-center border border-[#C8A25A]/45" style="width:52px;height:52px;background:#5B1A2A;color:#F0D594;">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+              </svg>
+            </div>
+            <div class="min-w-0 space-y-1">
+              <div class="font-display text-base sm:text-lg font-extrabold text-[#5B1A2A] dark:text-[#F4EDE2] group-hover:text-[#C8A25A] transition">مواد كلية اللغة العربية</div>
+              <div class="text-xs text-[var(--muted)] truncate">الفرقة الأولى · جامعة الأزهر — المنصورة</div>
+              <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
+                <span id="arabicFolderCoursesCount" class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-[#C8A25A]/15 text-[#7A5828] dark:text-[#E8C58E]">8 مواد</span>
+                <span id="arabicFolderFilesCount" class="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold surface-alt text-[var(--muted)]">0 ملف</span>
+              </div>
+            </div>
+          </div>
+          <span class="text-[#C8A25A] font-extrabold text-lg shrink-0">‹</span>
+        </button>
+      </div>
+
+      <!-- Inside Folder: Subjects Grid -->
+      <div id="coursesInsideFolder" class="hidden space-y-4">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <button type="button" id="backToCourseFoldersBtn" class="inline-flex items-center gap-1.5 text-sm font-bold text-[#C8A25A] hover:underline">
+            <span>→ العودة إلى الفولدرات</span>
+          </button>
+          <span class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-[#5B1A2A] text-[#F0D594] border border-[#C8A25A]/35">مواد كلية اللغة العربية</span>
+        </div>
+        <div id="coursesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
 
       <div id="courseDetailView" class="hidden space-y-4">
         <button type="button" id="backToCoursesBtn" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#C8A25A] hover:underline">
@@ -2378,7 +2409,15 @@
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
       });
       if (tab === 'courses' && !selectedCourseId) {
-        document.getElementById('coursesGrid').classList.remove('hidden');
+        const _cfv = document.getElementById('coursesFolderView');
+        const _cif = document.getElementById('coursesInsideFolder');
+        if (_cfv) _cfv.classList.remove('hidden');
+        if (_cif) _cif.classList.add('hidden');
+        const _cfv2 = document.getElementById('coursesFolderView');
+      const _cif2 = document.getElementById('coursesInsideFolder');
+      if (_cfv2) _cfv2.classList.add('hidden');
+      if (_cif2) _cif2.classList.remove('hidden');
+      document.getElementById('coursesGrid').classList.remove('hidden');
         document.getElementById('coursesHeader').classList.remove('hidden');
         document.getElementById('courseDetailView').classList.add('hidden');
       }
@@ -2461,6 +2500,10 @@
     };
 
     const renderCourses = () => {
+      const fCountEl = document.getElementById('arabicFolderCoursesCount');
+      const fFilesEl = document.getElementById('arabicFolderFilesCount');
+      if (fCountEl) fCountEl.textContent = COURSES.length + ' مواد';
+      if (fFilesEl) fFilesEl.textContent = state.lectures.length + ' ملف';
       const grid = document.getElementById('coursesGrid');
       grid.innerHTML = COURSES.map(course => {
         const items = state.lectures.filter(l => l.courseId === course.id);
@@ -2501,6 +2544,10 @@
       const course = COURSES.find(c => c.id === courseId);
       if (!course) return;
       document.getElementById('coursesGrid').classList.add('hidden');
+      const _cfv = document.getElementById('coursesFolderView');
+      const _cif = document.getElementById('coursesInsideFolder');
+      if (_cfv) _cfv.classList.add('hidden');
+      if (_cif) _cif.classList.add('hidden');
       document.getElementById('coursesHeader').classList.add('hidden');
       const wrap = document.getElementById('courseDetailView');
       wrap.classList.remove('hidden');
@@ -5539,5 +5586,34 @@ ${location.origin}`;
     })();
   </script>
 
+  <script>
+    (function(){
+      function wireCoursesFolder(){
+        var openBtn = document.getElementById('openArabicFacultyFolderBtn');
+        var backBtn = document.getElementById('backToCourseFoldersBtn');
+        var folderView = document.getElementById('coursesFolderView');
+        var insideFolder = document.getElementById('coursesInsideFolder');
+        var grid = document.getElementById('coursesGrid');
+        if (openBtn && !openBtn.__iaWired) {
+          openBtn.__iaWired = true;
+          openBtn.addEventListener('click', function(){
+            if (folderView) folderView.classList.add('hidden');
+            if (insideFolder) insideFolder.classList.remove('hidden');
+            if (grid) grid.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        }
+        if (backBtn && !backBtn.__iaWired) {
+          backBtn.__iaWired = true;
+          backBtn.addEventListener('click', function(){
+            if (insideFolder) insideFolder.classList.add('hidden');
+            if (folderView) folderView.classList.remove('hidden');
+          });
+        }
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireCoursesFolder);
+      else wireCoursesFolder();
+    })();
+  </script>
 </body>
 </html>
