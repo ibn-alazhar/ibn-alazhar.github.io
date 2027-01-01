@@ -614,7 +614,8 @@
       <button type="button" data-p36-go="paidPdf" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[#5B1A2A]/10 transition">متجر الكتب والمذكرات PDF <span class="p36-badge-new mr-1">جديد</span></button>
       <button type="button" data-p36-openinfo="about" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold text-[var(--muted)] hover:bg-[#5B1A2A]/10 transition">عن المنصة • الخصوصية • الشروط • الأسئلة</button>
     `;
-    drawer.appendChild(grp);
+    const scrollBody = drawer.querySelector('.overflow-y-auto');
+    (scrollBody || drawer).appendChild(grp);
   }
 
   
@@ -746,7 +747,7 @@
       const src = dm ? `https://drive.google.com/file/d/${encodeURIComponent(dm[1])}/preview` : rawUrl;
       const vm = ensureModal('p36InlinePdfModal', vTitle, 'قراءة مباشرة داخل المنصة');
       vm.classList.add('open');
-      vm.querySelector('[data-p36-content]').innerHTML = `<div class="space-y-2"><iframe src="${esc(src)}" class="w-full rounded-2xl border border-[var(--border)] bg-white" style="height:calc(100dvh - 150px);min-height:420px" allow="autoplay" title="${esc(vTitle)}"></iframe><div class="flex justify-center"><a href="${esc(rawUrl)}" target="_blank" class="p36-pill text-xs">فتح أو تحميل الملف خارجياً ↗</a></div></div>`;
+      vm.querySelector('[data-p36-content]').innerHTML = `<div class="space-y-2"><iframe src="${esc(src)}" class="w-full rounded-2xl border border-[var(--border)] bg-white" style="height:calc(100dvh - 150px);min-height:420px" allow="autoplay" title="${esc(vTitle)}"></iframe></div>`;
       return;
     }
     const fsb = e.target.closest('[data-p36-fs]');
