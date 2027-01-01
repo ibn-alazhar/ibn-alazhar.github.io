@@ -1026,7 +1026,7 @@
         </div>
       </div>
 
-      <!-- Folder View: مواد كلية اللغة العربية -->
+      <!-- Folder View: فولدر مواد اللغة العربية -->
       <div id="coursesFolderView" class="space-y-3">
         <button type="button" id="openArabicFacultyFolderBtn" class="w-full card rounded-2xl p-5 text-right flex items-center justify-between gap-4 border-[#C8A25A]/50 hover:border-[#C8A25A] hover:shadow-md active:scale-[0.99] transition group">
           <div class="flex items-center gap-3.5 min-w-0">
@@ -1036,7 +1036,7 @@
               </svg>
             </div>
             <div class="min-w-0 space-y-1">
-              <div class="font-display text-base sm:text-lg font-extrabold text-[#5B1A2A] dark:text-[#F4EDE2] group-hover:text-[#C8A25A] transition">مواد كلية اللغة العربية</div>
+              <div class="font-display text-base sm:text-lg font-extrabold text-[#5B1A2A] dark:text-[#F4EDE2] group-hover:text-[#C8A25A] transition">فولدر مواد اللغة العربية</div>
               <div class="text-xs text-[var(--muted)] truncate">الفرقة الأولى · جامعة الأزهر — المنصورة</div>
               <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
                 <span id="arabicFolderCoursesCount" class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-[#C8A25A]/15 text-[#7A5828] dark:text-[#E8C58E]">8 مواد</span>
@@ -1054,7 +1054,7 @@
           <button type="button" id="backToCourseFoldersBtn" class="inline-flex items-center gap-1.5 text-sm font-bold text-[#C8A25A] hover:underline">
             <span>→ العودة إلى الفولدرات</span>
           </button>
-          <span class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-[#5B1A2A] text-[#F0D594] border border-[#C8A25A]/35">مواد كلية اللغة العربية</span>
+          <span class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-[#5B1A2A] text-[#F0D594] border border-[#C8A25A]/35">فولدر مواد اللغة العربية</span>
         </div>
         <div id="coursesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </div>
@@ -2413,10 +2413,6 @@
         const _cif = document.getElementById('coursesInsideFolder');
         if (_cfv) _cfv.classList.remove('hidden');
         if (_cif) _cif.classList.add('hidden');
-        const _cfv2 = document.getElementById('coursesFolderView');
-      const _cif2 = document.getElementById('coursesInsideFolder');
-      if (_cfv2) _cfv2.classList.add('hidden');
-      if (_cif2) _cif2.classList.remove('hidden');
       document.getElementById('coursesGrid').classList.remove('hidden');
         document.getElementById('coursesHeader').classList.remove('hidden');
         document.getElementById('courseDetailView').classList.add('hidden');
@@ -2871,6 +2867,10 @@ const toggleDone = (id) => {
     document.getElementById('backToCoursesBtn').addEventListener('click', () => {
       selectedCourseId = null;
       document.getElementById('courseDetailView').classList.add('hidden');
+      const _cfv = document.getElementById('coursesFolderView');
+      const _cif = document.getElementById('coursesInsideFolder');
+      if (_cfv) _cfv.classList.add('hidden');
+      if (_cif) _cif.classList.remove('hidden');
       document.getElementById('coursesGrid').classList.remove('hidden');
       document.getElementById('coursesHeader').classList.remove('hidden');
     });
