@@ -184,6 +184,7 @@
     }
   }
 
+  window.__iaRequireMaster = requireMasterPassword;
   function requireMasterPassword(actionLabel) {
     ensureSecurityModals();
     return new Promise(function (resolve) {
