@@ -606,13 +606,16 @@
     if (!drawer || document.getElementById('p36DrawerGroup')) return;
     const grp = document.createElement('div');
     grp.id = 'p36DrawerGroup';
-    grp.className = 'p36-shell px-3 py-2 space-y-1.5 border-t border-[var(--border)] mt-2';
+    grp.className = 'p36-shell mt-5 pt-4 border-t-2 border-[#C8A25A]/35 space-y-2';
     grp.innerHTML = `
-      <div class="text-[10px] font-extrabold text-[#C8A25A] px-2 pt-1">الأقسام الجديدة والموحدة</div>
-      <button type="button" data-p36-all="1" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[#5B1A2A]/10 transition">تصنيفات المنصة الموحّدة (الكل)</button>
-      <button type="button" data-p36-go="exchange" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[#5B1A2A]/10 transition">تبادل الخدمات بين الطلاب <span class="p36-badge-new mr-1">جديد</span></button>
-      <button type="button" data-p36-go="paidPdf" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[#5B1A2A]/10 transition">متجر الكتب والمذكرات PDF <span class="p36-badge-new mr-1">جديد</span></button>
-      <button type="button" data-p36-openinfo="about" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold text-[var(--muted)] hover:bg-[#5B1A2A]/10 transition">عن المنصة • الخصوصية • الشروط • الأسئلة</button>
+      <div class="text-[10px] font-extrabold tracking-widest text-[#C8A25A] px-2">الأقسام الجديدة والموحدة</div>
+      <button type="button" data-p36-all="1" class="w-full px-3 py-2.5 rounded-xl surface-alt text-sm font-bold text-right flex items-center justify-between hover:border-[#C8A25A] transition"><span>تصنيفات المنصة الموحّدة (الكل)</span><span class="text-xs text-[#C8A25A]">←</span></button>
+      <button type="button" data-p36-go="exchange" class="w-full px-3 py-2.5 rounded-xl surface-alt text-sm font-bold text-right flex items-center justify-between hover:border-[#C8A25A] transition"><span>تبادل الخدمات بين الطلاب</span><span class="p36-badge-new">جديد</span></button>
+      <button type="button" data-p36-go="paidPdf" class="w-full px-3 py-2.5 rounded-xl surface-alt text-sm font-bold text-right flex items-center justify-between hover:border-[#C8A25A] transition"><span>متجر الكتب والمذكرات PDF</span><span class="p36-badge-new">جديد</span></button>
+      <div class="pt-3 mt-3 border-t border-[var(--border)]">
+        <div class="text-[10px] font-extrabold tracking-widest text-[var(--muted)] px-2 mb-2">عن المنصة والسياسات</div>
+        <button type="button" data-p36-openinfo="about" class="w-full px-3 py-2.5 rounded-xl surface-alt text-xs font-bold text-[var(--muted)] text-right flex items-center justify-between hover:border-[#C8A25A] transition"><span>عن المنصة • الخصوصية • الشروط • الأسئلة</span><span class="text-xs text-[#C8A25A]">←</span></button>
+      </div>
     `;
     const scrollBody = drawer.querySelector('.overflow-y-auto');
     (scrollBody || drawer).appendChild(grp);
