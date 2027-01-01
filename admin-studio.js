@@ -99,8 +99,8 @@
       { id: 'messages', lbl: 'الرسائل والمقترحات', ico: ICONS.messages, run: function () { jumpTab('messages'); } },
       { id: 'p2w', lbl: 'PDF إلى Word', ico: ICONS.p2w, run: function () { openPdfToWord(); } },
       { id: 'w2p', lbl: 'Word إلى PDF', ico: ICONS.w2p, run: function () { openWordToPdf(); } },
-      { id: 'super', lbl: 'تطوير ومميزات', ico: ICONS.super, run: function () { clickId('iaOpenSuperCenterBtn'); } },
-      { id: 'owner', lbl: 'تحكم المالك', ico: ICONS.owner, run: function () { clickId('iaSiteConfigBtn'); } },
+      { id: 'super', lbl: 'تطوير ومميزات', ico: ICONS.super, run: function () { if (window.__iaOpenSuperAdmin) window.__iaOpenSuperAdmin(); else clickId('iaOpenSuperCenterBtn'); } },
+      { id: 'owner', lbl: 'تحكم المالك', ico: ICONS.owner, run: function () { if (window.__iaOpenSiteConfig) window.__iaOpenSiteConfig(); else clickId('iaSiteConfigBtn'); } },
       { id: 'wp', lbl: 'تغيير الخلفية', ico: ICONS.wp, run: function () { openWallpaperPicker(); } }
     ];
 
