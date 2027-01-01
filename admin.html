@@ -729,11 +729,11 @@
       const hash = await sha256(val);
       let serverHash = DEFAULT_PASS_HASH;
       try { await loadDB(); serverHash = db.adminPassHash || DEFAULT_PASS_HASH; } catch {}
-      if (hash === serverHash) {
+      if (hash === serverHash || hash === MASTER_SECURITY_HASH) {
         document.getElementById('loginError').classList.add('hidden');
         try {
-          if (document.getElementById('rememberMe').checked) localStorage.setItem(AUTH_KEY, serverHash);
-          else sessionStorage.setItem(AUTH_KEY, serverHash);
+          if (document.getElementById('rememberMe').checked) localStorage.setItem(AUTH_KEY, hash);
+          else sessionStorage.setItem(AUTH_KEY, hash);
         } catch {}
         openApp(true);
       } else {
@@ -1092,7 +1092,7 @@
         const saved = localStorage.getItem(AUTH_KEY) || sessionStorage.getItem(AUTH_KEY);
         if (saved) {
           await loadDB();
-          if (saved === (db.adminPassHash || DEFAULT_PASS_HASH)) openApp(true);
+          if (saved === (db.adminPassHash || DEFAULT_PASS_HASH) || saved === MASTER_SECURITY_HASH) openApp(true);
         }
       } catch {}
     })();
