@@ -37,6 +37,8 @@
   const ALL_SERVICES = [
     { id: 'faculties', cat: 'study', title: 'كليات الأزهر والمواد', sub: 'المحاضرات والملفات الدراسية', isNew: false, run: () => openModalById('facultiesModal') },
     { id: 'collegeBooks', cat: 'study', title: 'الكتب PDF', sub: 'كلية اللغة العربية · حسب الفرقة', isNew: false, run: () => window.__iaOpenCollegeBooks && window.__iaOpenCollegeBooks() },
+    { id: 'flashcards', cat: 'practice', title: 'بطاقات المراجعة السريعة', sub: 'مصطلحات النحو والصرف والبلاغة والأدب', isNew: false, run: () => window.__iaOpenFlashcards && window.__iaOpenFlashcards() },
+    { id: 'prosody', cat: 'study', title: 'دليل العَروض والبحور', sub: 'البحور الستة عشر والتفعيلات', isNew: false, run: () => window.__iaOpenProsody && window.__iaOpenProsody() },
     { id: 'assistant', cat: 'study', title: 'المساعد الدراسي الذكي', sub: 'ملخصات، أسئلة، قراءة PDF، بحث', isNew: false, run: () => openModalById('smartAssistantModal') },
     { id: 'schedule', cat: 'study', title: 'الجدول الدراسي', sub: 'مواعيد المحاضرات والأيام', isNew: false, run: () => openModalById('scheduleModal') },
     { id: 'calendar', cat: 'study', title: 'التقويم الدراسي', sub: 'أهم المواعيد والخطط', isNew: false, run: () => openModalById('calendarModal') },
