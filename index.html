@@ -569,48 +569,75 @@
   </style>
 
   <style id="iaRoyalBgV72">
-    /* Full-quality calm Al-Azhar architectural backdrop (no body transform so fixed bottom nav stays pinned) */
-    body {
-      background-color: #FAF6F1;
-      position: relative;
+    /* Clearly visible, calm full-quality Al-Azhar architectural backdrop inside the platform */
+    html, body {
+      background-color: #F4EDE4;
     }
-    html.dark body {
+    html.dark, html.dark body {
       background-color: #120A0D;
+    }
+    body {
+      position: relative;
+      isolation: isolate;
     }
     body::before {
       content: "";
       position: fixed;
       inset: 0;
-      z-index: -1;
+      z-index: -2;
       pointer-events: none;
       background-image: url("bg-azhar.jpg");
       background-size: cover;
-      background-position: center 22%;
+      background-position: center 20%;
       background-repeat: no-repeat;
-      opacity: 0.17;
-      filter: saturate(0.88);
+      opacity: 0.42;
+      filter: saturate(0.95) contrast(1.02);
+    }
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(250,246,241,0.45) 0%, rgba(250,246,241,0.28) 50%, rgba(250,246,241,0.52) 100%);
     }
     html.dark body::before {
-      opacity: 0.14;
-      filter: brightness(0.65) saturate(0.85);
+      opacity: 0.34;
+      filter: brightness(0.72) saturate(0.9);
     }
-    /* Soft warm frosted veil so cards pop gently above the calm backdrop */
+    html.dark body::after {
+      background: linear-gradient(180deg, rgba(18,10,13,0.55) 0%, rgba(18,10,13,0.38) 50%, rgba(18,10,13,0.68) 100%);
+    }
+    main, #view-home, #view-courses, #view-library, #view-dhikr, #view-quiz {
+      background: transparent !important;
+    }
+    /* Translucent frosted glass cards so the backdrop clearly shows inside the platform */
     .card, .p36-card {
-      background-color: rgba(255, 253, 251, 0.88) !important;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      background-color: rgba(255, 253, 251, 0.76) !important;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-color: rgba(200, 162, 90, 0.32) !important;
     }
     html.dark .card, html.dark .p36-card {
-      background-color: rgba(27, 16, 20, 0.86) !important;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      background-color: rgba(27, 16, 20, 0.74) !important;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-color: rgba(200, 162, 90, 0.28) !important;
     }
-    /* Fix #homeOpenCollegeBooksBtn contrast (prevent white .card override) */
+    header {
+      background-color: rgba(255, 253, 251, 0.84) !important;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    html.dark header {
+      background-color: rgba(18, 10, 13, 0.84) !important;
+    }
+    /* Fix #homeOpenCollegeBooksBtn contrast */
     #homeOpenCollegeBooksBtn {
-      background: linear-gradient(135deg, #5B1A2A 0%, #3E101C 100%) !important;
-      border: 1px solid rgba(200, 162, 90, 0.58) !important;
+      background: linear-gradient(135deg, rgba(91,26,42,0.95) 0%, rgba(62,16,28,0.95) 100%) !important;
+      border: 1px solid rgba(200, 162, 90, 0.62) !important;
       color: #FAF6F1 !important;
-      box-shadow: 0 8px 22px rgba(48, 12, 22, 0.18) !important;
+      box-shadow: 0 8px 22px rgba(48, 12, 22, 0.22) !important;
     }
     #homeOpenCollegeBooksBtn .font-display { color: #FAF6F1 !important; }
     #homeOpenCollegeBooksBtn #homeCollegeBooksCount { color: #F0D594 !important; }
