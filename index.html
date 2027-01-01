@@ -480,8 +480,6 @@
       color: rgba(251,244,230,0.68);
     }
     @keyframes iaKenBurns { 0%, 100% { transform: none; } }
-      100% { transform: scale(1.14) translate3d(1.5%, 0.8%, 0); }
-    }
     @keyframes iaFloatMote {
       0%   { transform: translateY(0) translateX(0); opacity: 0; }
       15%  { opacity: 0.85; }
@@ -499,6 +497,19 @@
     @keyframes iaSplashProgress {
       0%   { transform: translateX(180%); }
       100% { transform: translateX(-180%); }
+    }
+      #iaSplash .ia-splash-veil::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 20%, rgba(248,224,162,0.14) 48%, rgba(248,224,162,0.03) 56%, transparent 80%);
+      background-size: 220% 100%;
+      animation: iaShimmerSweep 5s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes iaShimmerSweep {
+      0%   { background-position: 160% 0; }
+      100% { background-position: -60% 0; }
     }
   </style>
 
