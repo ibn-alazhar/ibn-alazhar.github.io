@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="resilience.js"></script>
+  <title>لوحة التحكم والإدارة — ابن الأزهر | _ibn_alazhar</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#5B1A2A" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&family=Amiri:wght@700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Alexandria', 'system-ui', 'sans-serif'],
+            logo: ['Amiri', 'serif'],
+            sans: ['Alexandria', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg: #FAF5F2;
+      --surface: #FFFDFB;
+      --surface-alt: #F3E9E7;
+      --border: #E4D2D2;
+      --text: #240D14;
+      --muted: #755860;
+    }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Alexandria', system-ui, sans-serif;
+    }
+    .card { background-color: var(--surface); border: 1px solid var(--border); }
+    .surface-alt { background-color: var(--surface-alt); border: 1px solid var(--border); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .toast-anim { animation: slideUp 0.25s ease-out; }
+    @keyframes slideUp { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
+    .card { box-shadow: 0 1px 2px rgba(36,13,20,0.04); border-radius: 18px; }
+    .kpi-card { background: #FFFDFB; border: 1px solid #E6D8D4; transition: border-color .15s ease, background-color .15s ease; }
+    .kpi-card:hover { border-color: #C8A25A; background: #FCF8F5; }
+    .atab-btn { border: 1px solid transparent; }
+    .atab-btn.active-atab { background: linear-gradient(135deg, #5B1A2A, #732236); color: #FAF5F2; box-shadow: 0 8px 18px -8px rgba(91,26,42,0.45); }
+    .atab-btn:not(.active-atab) { background: #FFFDFB; border-color: #E4D2D2; color: #5B3C45; }
+    .atab-btn:not(.active-atab):hover { border-color: #C8A25A; color: #5B1A2A; }
+  
+    
+    /* === IBN AL-AZHAR 2026 FINAL DESIGN SYSTEM (Alexandria · Burgundy · Gold · Warm Ivory · Flat) === */
+    :root {
+      --bg: #FAF6F1;
+      --surface: #FFFDFB;
+      --surface-alt: #F3ECE5;
+      --border: #E8DDD4;
+      --text: #221015;
+      --muted: #6E585E;
+      --brand: #5B1A2A;
+      --gold: #C8A25A;
+    }
+    html.dark {
+      --bg: #120A0D;
+      --surface: #1B1014;
+      --surface-alt: #24161B;
+      --border: #332026;
+      --text: #F7EFEA;
+      --muted: #B8A3A8;
+      --brand: #D9B56C;
+      --gold: #D9B56C;
+    }
+    html { font-size: 16px; }
+    body {
+      font-family: 'Alexandria', system-ui, -apple-system, sans-serif !important;
+      background-color: var(--bg) !important;
+      color: var(--text) !important;
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    .font-display, .font-sans {
+      font-family: 'Alexandria', system-ui, sans-serif !important;
+    }
+    /* Crisp Readable Mobile Scale */
+    .text-\[10px\] { font-size: 0.72rem !important; line-height: 1.45 !important; }
+    .text-\[11px\] { font-size: 0.78rem !important; line-height: 1.5 !important; }
+    .text-xs { font-size: 0.82rem !important; line-height: 1.55 !important; }
+
+    /* Calm Minimalist Header */
+    header {
+      background: #5B1A2A !important;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(200,162,90,0.35) !important;
+      box-shadow: none !important;
+    }
+
+    /* Flat Luxury Cards + Subtle Micro-interactions */
+    .card {
+      background: var(--surface) !important;
+      border: 1px solid var(--border) !important;
+      border-radius: 18px !important;
+      box-shadow: none !important;
+      transition: border-color 0.18s ease, transform 0.18s ease, background-color 0.18s ease;
+    }
+    button.card:hover, a.card:hover {
+      border-color: var(--gold) !important;
+      transform: translateY(-1px);
+    }
+    button.card:active, a.card:active {
+      transform: scale(0.985);
+    }
+
+    /* Calm Flat Minimalist Bottom Navigation */
+    nav.safe-bottom-nav,
+    .safe-bottom-nav {
+      background: color-mix(in srgb, var(--surface) 95%, transparent) !important;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border) !important;
+      box-shadow: 0 -2px 12px rgba(34, 16, 21, 0.04) !important;
+    }
+    .safe-bottom-nav button {
+      transition: color 0.16s ease, opacity 0.16s ease, transform 0.14s ease;
+    }
+    .safe-bottom-nav button:active {
+      transform: scale(0.94);
+    }
+
+    /* Smooth lightweight Skeleton Loading */
+    @keyframes iaShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .skeleton {
+      background: linear-gradient(90deg, var(--surface-alt) 25%, var(--border) 50%, var(--surface-alt) 75%);
+      background-size: 200% 100%;
+      animation: iaShimmer 1.35s ease-in-out infinite;
+      border-radius: 12px;
+    }
+
+    /* Calm focus rings */
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--gold) !important;
+      outline: none !important;
+      box-shadow: 0 0 0 3px rgba(200, 162, 90, 0.16) !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased pb-14">
+
+  <!-- LOGIN SCREEN (Royal Burgundy & Gold Executive Portal) -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 sm:p-6 relative overflow-hidden" style="background: radial-gradient(ellipse 80% 55% at 50% 0%, rgba(217,181,108,0.20) 0%, transparent 65%), linear-gradient(155deg, #1E070E 0%, #4A1523 50%, #16050A 100%);">
+    <div class="pointer-events-none absolute -top-28 -left-28 w-80 h-80 rounded-full opacity-20 blur-3xl" style="background:#D9B56C;"></div>
+    <div class="pointer-events-none absolute -bottom-28 -right-28 w-80 h-80 rounded-full opacity-20 blur-3xl" style="background:#9B324B;"></div>
+
+    <div class="relative w-full max-w-md space-y-5">
+      <div class="text-center space-y-2.5">
+        <div class="w-20 h-20 mx-auto rounded-3xl p-1 shadow-[0_14px_38px_rgba(217,181,108,0.30)]" style="background:linear-gradient(135deg,#F0CF9B,#C8A25A,#7A5828);">
+          <img src="icon-192.png" alt="ابن الأزهر" class="w-full h-full rounded-[20px] object-cover" />
+        </div>
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold text-[#F0D594] border border-[#D9B56C]/35 bg-[#D9B56C]/10">
+          <span>بوابة الإدارة الآمنة</span>
+        </div>
+        <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[#FFFBF4]">لوحة إدارة ابن الأزهر</h1>
+        <div dir="ltr" class="text-[11px] font-semibold tracking-[0.22em] text-[#D9B56C]">_ibn_alazhar</div>
+      </div>
+
+      <form id="loginForm" class="rounded-[28px] p-6 sm:p-7 space-y-4 shadow-md border border-[#F0D594]/30" style="background: linear-gradient(180deg, #FFFDFB 0%, #FAF3EE 100%);">
+        <p class="text-xs text-[#6B4E56] text-center leading-relaxed">أدخل كلمة السر للتحكم في المحاضرات، الطلاب، الشات، التنبيهات، والاختبارات.</p>
+        <div class="space-y-1.5">
+          <label for="adminPassInput" class="block text-xs font-extrabold text-[#4A1523]">كلمة السر</label>
+          <div class="relative">
+            <input id="adminPassInput" type="password" required placeholder="••••••••" class="w-full px-4 pl-12 py-3 rounded-2xl bg-[#F4ECE8] border border-[#E2D0CA] text-sm font-medium text-[#240D14] focus:outline-none focus:bg-white focus:border-[#C8A25A] focus:ring-2 focus:ring-[#C8A25A]/20 transition" />
+            <button type="button" id="toggleAdminPassBtn" aria-label="إظهار أو إخفاء كلمة السر" class="absolute left-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-[#755860] hover:text-[#5B1A2A] px-1.5 py-0.5 rounded-lg">إظهار</button>
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-xs font-medium text-[#6B4E56] cursor-pointer select-none">
+          <input id="rememberMe" type="checkbox" class="accent-[#5B1A2A] w-4 h-4 rounded" checked />
+          <span>تذكر تسجيل الدخول على هذا الجهاز</span>
+        </label>
+        <div id="loginError" class="hidden text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-2xl p-3">
+          كلمة السر غير صحيحة، حاول مرة أخرى.
+        </div>
+        <button type="submit" id="loginSubmitBtn" class="w-full py-3.5 rounded-2xl text-sm font-extrabold text-[#240D14] shadow-none hover:brightness-105 active:scale-[0.98] transition" style="background: #C8A25A;">
+          دخول لوحة الإدارة ←
+        </button>
+        <div class="text-center pt-1">
+          <a href="index.html" class="text-xs font-bold text-[#5B1A2A] hover:text-[#C8A25A] transition">العودة إلى منصة الطلاب ←</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADMIN APP -->
+  <div id="adminApp" class="hidden">
+    <header class="sticky top-0 z-30 shadow-sm border-b border-[#D9B56C]/30" style="background: #5B1A2A;">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 min-h-[70px] py-2.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <img src="icon-192.png" alt="ابن الأزهر" class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl object-cover border border-[#D9B56C]/60 shadow-md shrink-0" />
+          <div class="leading-tight min-w-0">
+            <div class="font-display font-extrabold text-sm sm:text-lg text-[#FFFBF4] truncate">إدارة ابن الأزهر <span dir="ltr" class="text-[10px] font-semibold tracking-[0.16em] text-[#E5C681] mr-1">_ibn_alazhar</span></div>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+              <span id="syncStatus" class="text-[10px] sm:text-[11px] text-[#E8DCD8] font-semibold truncate">جاري الاتصال...</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="index.html" target="_blank" class="px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-[#D9B56C] hover:bg-[#E7C885] text-[#240D14] text-[11px] sm:text-xs font-bold whitespace-nowrap transition">المنصة</a>
+          <button type="button" id="logoutBtn" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-white/25 text-[#FFFBF4] hover:bg-white/10 text-[11px] sm:text-xs font-bold whitespace-nowrap transition">خروج</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-5 space-y-5">
+      <!-- Executive KPI Summary Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <button type="button" data-jump-tab="lectures" class="kpi-card rounded-2xl p-3.5 text-right space-y-1">
+          <div class="text-[11px] font-bold text-[#755860]">المحاضرات</div>
+          <div id="kpiLectures" class="font-display text-2xl font-extrabold text-[#5B1A2A]">0</div>
+        </button>
+        <button type="button" data-jump-tab="students" class="kpi-card rounded-2xl p-3.5 text-right space-y-1">
+          <div class="text-[11px] font-bold text-[#755860]">الطلاب المسجلون</div>
+          <div id="kpiStudents" class="font-display text-2xl font-extrabold text-[#5B1A2A]">0</div>
+        </button>
+        <button type="button" data-jump-tab="messages" class="kpi-card rounded-2xl p-3.5 text-right space-y-1">
+          <div class="text-[11px] font-bold text-[#755860]">الرسائل والمقترحات</div>
+          <div id="kpiMessages" class="font-display text-2xl font-extrabold text-[#5B1A2A]">0</div>
+        </button>
+        <button type="button" data-jump-tab="chats" class="kpi-card rounded-2xl p-3.5 text-right space-y-1">
+          <div class="text-[11px] font-bold text-[#755860]">محادثات الطلاب</div>
+          <div id="kpiChats" class="font-display text-2xl font-extrabold text-[#5B1A2A]">0</div>
+        </button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button type="button" data-atab="lectures" class="atab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition">المحاضرات</button>
+        <button type="button" data-atab="announce" class="atab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition">التنبيهات والجدول</button>
+        <button type="button" data-atab="quiz" class="atab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition">أسئلة الاختبارات</button>
+        <button type="button" data-atab="students" class="atab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition">الطلاب المسجلين</button>
+        <button type="button" data-atab="messages" class="atab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition">الرسائل والمقترحات</button>
+        <button type="button" data-atab="chats" class="atab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition">محادثات الطلاب (راسل)</button>
+        <button type="button" data-atab="pdfstore" class="atab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition">متجر PDF والطلبات</button>
+        <button type="button" data-atab="security" class="atab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition">كلمة السر</button>
+      </div>
+
+      <!-- TAB 1: LECTURES -->
+      <section id="apanel-lectures" class="space-y-5">
+        <form id="lectureForm" class="card rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 id="formHeading" class="font-display text-lg font-extrabold text-[#5B1A2A]">إضافة محاضرة جديدة للكل</h2>
+            <button type="button" id="cancelEditBtn" class="hidden text-xs font-bold text-[#C8A25A] hover:underline">إلغاء التعديل</button>
+          </div>
+          <input type="hidden" id="editId" value="" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="sm:col-span-2 space-y-1">
+              <label for="fTitle" class="text-xs font-bold text-[var(--muted)]">عنوان المحاضرة أو الملف *</label>
+              <input id="fTitle" type="text" required placeholder="مثال: المحاضرة الأولى — المعرب والمبني" class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-sm focus:outline-none focus:border-[#C8A25A]" />
+            </div>
+            <div class="space-y-1">
+              <label for="fCourse" class="text-xs font-bold text-[var(--muted)]">المادة</label>
+              <select id="fCourse" class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-sm font-medium"></select>
+            </div>
+            <div class="space-y-1">
+              <label for="fType" class="text-xs font-bold text-[var(--muted)]">نوع المحتوى</label>
+              <select id="fType" class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-sm font-medium">
+                <option value="pdf">ملف PDF</option>
+                <option value="summary">ملخص ومذكّرة</option>
+                <option value="video">تسجيل / شرح مرئي</option>
+                <option value="audio">تسجيل صوتي (MP3 / M4A)</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label for="fPages" class="text-xs font-bold text-[var(--muted)]">عدد الصفحات أو المدة</label>
+              <input id="fPages" type="text" placeholder="16 صفحة أو 40 دقيقة" class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-sm" />
+            </div>
+            <div class="space-y-1">
+              <label for="fUrl" class="text-xs font-bold text-[var(--muted)]">رابط الملف / الصوت / Google Drive <span class="font-normal text-[10px]">(يُملأ تلقائياً عند الرفع المباشر)</span></label>
+              <input id="fUrl" type="url" placeholder="https://... أو ارفع ملفك من الزر بالأسفل" class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-sm" />
+            </div>
+            <div class="sm:col-span-2 rounded-2xl border border-dashed border-[#C8A25A]/70 bg-[#C8A25A]/5 p-4 space-y-3" id="directUploadBox">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p class="text-xs font-extrabold text-[#5B1A2A]">رفع ملف PDF أو تسجيل صوتي مباشرة من جهازك</p>
+                  <p class="text-[11px] text-[var(--muted)]">ارفع الملف مرة واحدة وهيتفتح أو يشتغل تلقائياً جوه المنصة لكل الطلاب.</p>
+                </div>
+                <label for="directFileInput" class="cursor-pointer px-4 py-2 rounded-xl bg-[#5B1A2A] hover:bg-[#732236] text-[#FAF5F2] text-xs font-bold transition inline-flex items-center gap-1.5">
+                  <span>اختر ملف من الجهاز</span>
+                </label>
+                <input id="directFileInput" type="file" accept=".pdf,.mp3,.m4a,.wav,.ogg,.aac,.mp4,.webm,application/pdf,audio/*,video/*" class="hidden" />
+              </div>
+              <div id="directUploadProgressWrap" class="hidden space-y-1">
+                <div class="w-full h-2 rounded-full bg-[var(--border)] overflow-hidden">
+                  <div id="directUploadBar" class="h-full bg-[#C8A25A] transition-all duration-200" style="width: 0%"></div>
+                </div>
+                <p id="directUploadStatus" class="text-[11px] font-bold text-[#5B1A2A]"></p>
+              </div>
+              <div id="directUploadErr" class="hidden text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></div>
+              <details id="storageSetupDetails" class="rounded-xl bg-[var(--surface)] border border-[var(--border)] p-3">
+                <summary class="cursor-pointer text-[11px] font-extrabold text-[#5B1A2A] flex items-center justify-between">
+                  <span>إعداد مساحة التخزين المباشرة (Supabase — 1 جيجا مجاناً)</span>
+                  <span id="storageConnBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">غير مربوطة بعد</span>
+                </summary>
+                <div class="mt-3 space-y-2.5 text-[11px] text-[var(--muted)]">
+                  <ol class="list-decimal pr-4 space-y-1 leading-relaxed">
+                    <li>اعمل حساب مجاني على <b>supabase.com</b> وأنشئ مشروعاً جديداً (بدون كارت بنكي).</li>
+                    <li>من القائمة ادخل على <b>Storage</b> واعمل Bucket جديد باسم <b>lectures</b> وخليه <b>Public</b>.</li>
+                    <li>من <b>Policies</b> داخل الـ Bucket اسمح بـ <b>SELECT</b> و<b>INSERT</b> لـ <b>anon</b> (عشان الرفع والقراءة).</li>
+                    <li>من <b>Project Settings → API</b> انسخ <b>Project URL</b> و<b>anon public key</b> والصقهم هنا:</li>
+                  </ol>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                    <input id="sbUrlInput" type="url" placeholder="https://xxxx.supabase.co" class="px-3 py-2 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-xs text-[var(--ink)]" />
+                    <input id="sbKeyInput" type="password" placeholder="anon public key" class="px-3 py-2 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-xs text-[var(--ink)]" />
+                    <input id="sbBucketInput" type="text" value="lectures" placeholder="اسم الـ Bucket" class="px-3 py-2 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-xs text-[var(--ink)]" />
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="saveStorageBtn" class="px-4 py-1.5 rounded-xl bg-[#C8A25A] text-[#1E0B12] text-xs font-extrabold hover:opacity-90">حفظ وربط المساحة</button>
+                    <button type="button" id="clearStorageBtn" class="px-3 py-1.5 rounded-xl border border-[var(--border)] text-xs font-bold text-[var(--muted)]">مسح الإعداد</button>
+                  </div>
+                </div>
+              </details>
+            </div>
+            <div class="sm:col-span-2 space-y-1">
+              <label for="fNotes" class="text-xs font-bold text-[var(--muted)]">وصف مختصر</label>
+              <textarea id="fNotes" rows="2" placeholder="ملاحظة سريعة للطلاب..." class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-sm"></textarea>
+            </div>
+          </div>
+          <button type="submit" id="submitBtn" class="w-full sm:w-auto px-7 py-2.5 rounded-xl bg-[#5B1A2A] hover:bg-[#732236] text-[#FAF5F2] text-sm font-bold">نشر المحاضرة لكل الطلاب</button>
+        </form>
+        <div class="space-y-3">
+          <h3 class="font-display text-lg font-extrabold text-[#5B1A2A]">المحاضرات المنشورة (<span id="countSpan">0</span>)</h3>
+          <div id="adminList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ANNOUNCEMENT & SCHEDULE -->
+      <section id="apanel-announce" class="hidden space-y-5">
+        <form id="announceForm" class="card rounded-3xl p-5 sm:p-6 space-y-4">
+          <h2 class="font-display text-lg font-extrabold text-[#5B1A2A]">شريط التنبيهات أعلى الرئيسية</h2>
+          <input id="annTextInput" type="text" placeholder="مثال: تم رفع ملخص الصرف — بالتوفيق للجميع!" class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-sm focus:outline-none focus:border-[#C8A25A]" />
+          <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
+            <input id="annActiveCheck" type="checkbox" class="accent-[#5B1A2A] w-4 h-4" />
+            <span>إظهار التنبيه لجميع الطلاب الآن</span>
+          </label>
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#5B1A2A] text-[#FAF5F2] text-sm font-bold">حفظ التنبيه</button>
+        </form>
+
+        <form id="scheduleForm" class="card rounded-3xl p-5 sm:p-6 space-y-4">
+          <h2 class="font-display text-lg font-extrabold text-[#5B1A2A]">إضافة موعد في الجدول الدراسي</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="schDay" type="text" required placeholder="اليوم (مثال: الأحد)" class="px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-sm" />
+            <input id="schTime" type="text" required placeholder="الوقت (مثال: 9:00 صباحاً)" class="px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-sm" />
+            <input id="schSubject" type="text" required placeholder="المادة (مثال: النحو)" class="px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-sm" />
+            <input id="schPlace" type="text" placeholder="القاعة / ملاحظة (اختياري)" class="px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-sm" />
+          </div>
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#5B1A2A] text-[#FAF5F2] text-sm font-bold">إضافة للجدول</button>
+        </form>
+
+        <div id="adminScheduleList" class="space-y-2.5"></div>
+
+        <form id="examForm" class="card rounded-3xl p-5 sm:p-6 space-y-4">
+          <h2 class="font-display text-lg font-extrabold text-[#5B1A2A]">إضافة موعد امتحان (عدّاد تنازلي للطلاب)</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <select id="exSubject" class="px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-sm font-medium"></select>
+            <input id="exTitle" type="text" placeholder="مثال: امتحان نهاية الفصل" class="px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-sm" />
+            <input id="exDate" type="date" required class="px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-sm" />
+            <input id="exTime" type="time" value="09:00" class="px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-sm" />
+            <input id="exNote" type="text" placeholder="ملاحظة (مثلاً: لجنة 3 / الدور الثاني)" class="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-sm" />
+          </div>
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#5B1A2A] text-[#FAF5F2] text-sm font-bold">إضافة الامتحان للطلاب</button>
+        </form>
+        <div id="adminExamsList" class="space-y-2.5"></div>
+      </section>
+
+      <!-- TAB 3: CUSTOM QUIZ QUESTIONS -->
+      <section id="apanel-quiz" class="hidden space-y-5">
+        <form id="quizAddForm" class="card rounded-3xl p-5 sm:p-6 space-y-4">
+          <h2 class="font-display text-lg font-extrabold text-[#5B1A2A]">إضافة سؤال اختبار جديد</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2">
+              <label class="text-xs font-bold text-[var(--muted)]">المادة</label>
+              <select id="qCourse" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-sm font-medium"></select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="text-xs font-bold text-[var(--muted)]">نص السؤال *</label>
+              <input id="qText" type="text" required placeholder="اكتب السؤال هنا..." class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-sm" />
+            </div>
+            <input id="qOpt0" type="text" required placeholder="الاختيار الأول" class="px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-sm" />
+            <input id="qOpt1" type="text" required placeholder="الاختيار الثاني" class="px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-sm" />
+            <input id="qOpt2" type="text" required placeholder="الاختيار الثالث" class="px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-sm" />
+            <input id="qOpt3" type="text" required placeholder="الاختيار الرابع" class="px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-sm" />
+            <div>
+              <label class="text-xs font-bold text-[var(--muted)]">الإجابة الصحيحة</label>
+              <select id="qAnswer" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-sm font-medium">
+                <option value="0">الاختيار الأول</option>
+                <option value="1">الاختيار الثاني</option>
+                <option value="2">الاختيار الثالث</option>
+                <option value="3">الاختيار الرابع</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-bold text-[var(--muted)]">شرح مختصر (اختياري)</label>
+              <input id="qExplain" type="text" placeholder="توضيح الإجابة الصحيحة" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-sm" />
+            </div>
+          </div>
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#5B1A2A] text-[#FAF5F2] text-sm font-bold">إضافة السؤال للاختبارات</button>
+        </form>
+        <div id="adminQuizList" class="space-y-2.5"></div>
+      </section>
+
+      
+      <!-- TAB: REGISTERED STUDENTS -->
+      <section id="apanel-students" class="hidden space-y-4">
+        <div class="card rounded-3xl p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display text-lg font-extrabold text-[#5B1A2A]">الطلاب المسجلين (<span id="studentsCount">0</span>)</h2>
+              <p class="text-xs text-[var(--muted)]">عرض كل الطلاب المسجلين بالاسم الثلاثي ورقم التليفون والفرقة والنوع والمحافظة.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="refreshStudentsBtn" class="px-3.5 py-2 rounded-xl surface-alt text-xs font-bold hover:border-[#C8A25A]">تحديث ↻</button>
+              <button type="button" id="exportStudentsCsvBtn" class="px-4 py-2 rounded-xl bg-[#5B1A2A] text-[#FAF5F2] text-xs font-bold">تصدير ملف Excel (CSV)</button>
+            </div>
+          </div>
+          <input id="studentSearchInput" type="search" placeholder="ابحث بالاسم أو رقم التليفون أو المحافظة..." class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-sm focus:outline-none focus:border-[#C8A25A]" />
+        </div>
+        <form id="manualBanForm" class="card rounded-2xl p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <input id="manualBanPhone" type="tel" dir="ltr" placeholder="رقم موبايل عضو لحظره نهائياً (010xxxxxxxx)" class="flex-1 px-3.5 py-2 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-xs text-right" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#5B1A2A] text-[#FAF6F1] text-xs font-bold whitespace-nowrap">حظر الرقم نهائياً</button>
+        </form>
+        <div id="bannedCountNote" class="text-xs font-bold text-[var(--muted)] px-1"></div>
+        <div id="adminStudentsList" class="space-y-2.5"></div>
+      </section>
+
+      <!-- TAB: STUDENT MESSAGES & SUGGESTIONS -->
+      <section id="apanel-chats" class="hidden space-y-4">
+        <div class="card rounded-3xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h2 class="font-display text-lg font-extrabold text-[#5B1A2A]">محادثات الطلاب المباشرة (<span id="chatsCount">0</span>)</h2>
+              <p class="text-xs text-[var(--muted)]">أي رسالة يبعتها طالب من زرار «راسل صاحب المنصة» بتوصلك هنا وتقدر ترد عليه مباشرة.</p>
+            </div>
+            <button type="button" id="refreshChatsBtn" class="px-3.5 py-2 rounded-xl surface-alt text-xs font-bold hover:border-[#C8A25A] transition">تحديث ↻</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div id="adminChatThreads" class="space-y-2 max-h-[60vh] overflow-y-auto"></div>
+            <div class="md:col-span-2 rounded-2xl border border-[var(--border)] bg-[var(--bg)] flex flex-col min-h-[380px] max-h-[65vh] overflow-hidden">
+              <div id="adminChatHeader" class="px-4 py-3 border-b border-[var(--border)] bg-[var(--surface)] flex items-center justify-between gap-2">
+                <div class="text-xs font-extrabold text-[#5B1A2A]" id="adminActiveChatName">اختر محادثة لعرض الرسائل والرد</div>
+                <button type="button" id="deleteActiveChatBtn" class="hidden px-2.5 py-1 rounded-lg text-[11px] font-bold text-red-600 hover:bg-red-500/10">حذف المحادثة</button>
+              </div>
+              <div id="adminChatMessages" class="flex-1 overflow-y-auto p-3.5 space-y-2.5"></div>
+              <form id="adminChatReplyForm" class="p-2.5 border-t border-[var(--border)] bg-[var(--surface)] flex gap-2">
+                <input id="adminChatReplyInput" type="text" required placeholder="اكتب ردك للطالب..." class="flex-1 px-3 py-2 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-xs focus:outline-none focus:border-[#C8A25A]" />
+                <button type="submit" id="adminChatReplyBtn" class="px-4 py-2 rounded-xl bg-[#5B1A2A] text-[#FAF5F2] text-xs font-extrabold whitespace-nowrap">إرسال الرد</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="apanel-messages" class="hidden space-y-4">
+        <div class="card rounded-3xl p-5 flex items-center justify-between gap-3 flex-wrap">
+          <div>
+            <h2 class="font-display text-lg font-extrabold text-[#5B1A2A]">الرسائل والمقترحات (<span id="messagesCount">0</span>)</h2>
+            <p class="text-xs text-[var(--muted)]">كل الأسئلة وطلبات المذكرات اللي بعتها الطلاب من المنصة.</p>
+          </div>
+          <button type="button" id="refreshMessagesBtn" class="px-3.5 py-2 rounded-xl surface-alt text-xs font-bold hover:border-[#C8A25A]">تحديث ↻</button>
+        </div>
+        <div id="adminMessagesList" class="space-y-2.5"></div>
+      </section>
+
+      <!-- TAB 4: SECURITY / PASSWORD -->
+      <section id="apanel-security" class="hidden space-y-5">
+        <form id="passChangeForm" class="card rounded-3xl p-5 sm:p-6 max-w-lg space-y-4">
+          <h2 class="font-display text-lg font-extrabold text-[#5B1A2A]">تغيير كلمة سر الإدارة</h2>
+          <p class="text-xs text-[var(--muted)] leading-relaxed">عشان تغيّر كلمة سر دخول الإدارة، لازم تكتب الأول <strong>كلمة سر الأمان</strong> المنفصلة (المختلفة تماماً عن كلمة دخول الأدمن)، بحيث محدش معاه كلمة الدخول يقدر يغيّرها غيرك.</p>
+          <div class="space-y-1">
+            <label for="secAuthPassInput" class="text-xs font-bold text-[#7A5828]">كلمة سر الأمان (لتصريح التغيير) *</label>
+            <input id="secAuthPassInput" type="password" required placeholder="اكتب كلمة سر الأمان المنفصلة" class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[#C8A25A]/60 text-sm focus:outline-none focus:border-[#C8A25A]" />
+          </div>
+          <div class="space-y-1">
+            <label for="newPassInput" class="text-xs font-bold text-[var(--muted)]">كلمة سر الإدارة الجديدة *</label>
+            <input id="newPassInput" type="password" required minlength="4" placeholder="كلمة السر الجديدة (مختلفة عن الحالية)" class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-sm" />
+          </div>
+          <div class="space-y-1">
+            <label for="newPassConfirm" class="text-xs font-bold text-[var(--muted)]">تأكيد كلمة السر الجديدة *</label>
+            <input id="newPassConfirm" type="password" required minlength="4" placeholder="أعد كتابة كلمة السر الجديدة" class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-sm" />
+          </div>
+          <p id="passChangeError" class="hidden text-xs font-bold text-red-700"></p>
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#5B1A2A] text-[#FAF5F2] text-sm font-bold">تحديث كلمة السر</button>
+        </form>
+      </section>
+    
+      <!-- TAB: PAID PDF STORE & ORDERS -->
+      <section id="apanel-pdfstore" class="hidden space-y-5">
+        <form id="pdfBookForm" class="card rounded-3xl p-5 sm:p-6 space-y-4">
+          <h2 class="font-display text-lg font-extrabold text-[#5B1A2A]">إضافة كتاب أو مذكرة PDF مدفوعة</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="pbTitle" type="text" required placeholder="عنوان الكتاب أو المذكرة *" class="px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-sm" />
+            <input id="pbPrice" type="number" min="1" required placeholder="السعر بالجنيه (مثال: 50) *" class="px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-sm" />
+            <input id="pbCash" type="text" required dir="ltr" placeholder="رقم الكاش / إنستاباي (مثال: 010xxxxxxxx)" class="px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-sm text-right" />
+            <input id="pbUrl" type="url" required placeholder="رابط ملف PDF (مباشر / Drive / Supabase) *" class="px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-sm" />
+            <textarea id="pbDesc" rows="2" placeholder="وصف مختصر ومحتويات المذكرة..." class="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-sm"></textarea>
+          </div>
+          <button type="submit" id="pbSubmitBtn" class="px-6 py-2.5 rounded-xl bg-[#5B1A2A] hover:bg-[#732236] text-[#FAF5F2] text-sm font-bold">نشر المذكرة في المتجر</button>
+        </form>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-lg font-extrabold text-[#5B1A2A]">طلبات الشراء بانتظار المراجعة (<span id="pdfOrdersCount">0</span>)</h3>
+            <button type="button" id="refreshPdfStoreBtn" class="px-3 py-1.5 rounded-xl surface-alt text-xs font-bold">تحديث</button>
+          </div>
+          <div id="adminPdfOrdersList" class="space-y-2.5"></div>
+        </div>
+
+        <div class="space-y-2.5">
+          <h3 class="font-display text-lg font-extrabold text-[#5B1A2A]">الكتب والمذكرات المعروضة (<span id="pdfBooksCount">0</span>)</h3>
+          <div id="adminPdfBooksList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-[#240D14] text-[#FAF5F2] text-xs font-bold shadow-xl whitespace-nowrap"></div>
+
+  <script>
+    const CLOUD_API = 'https://api.restful-api.dev/objects/ff808181a2289a8e01a2ca55602e727c';
+    const DEFAULT_PASS_HASH = '963c799bfe22bcc045407c0fd6f15177fdcf46f761cf03501f7680165eda5978';
+    const MASTER_SECURITY_HASH = 'c4e019d28b4b4ef863f29bafc188892dc01c2f2c38d8e3784ffcfaf2620f7c2e';
+    const AUTH_KEY = 'sarh_admin_auth_v2';
+
+    const COURSES = [
+      { id: 'nahw', name: 'النحو' },
+      { id: 'sarf', name: 'الصرف' },
+      { id: 'balagha', name: 'البلاغة (علم المعاني)' },
+      { id: 'phonetics', name: 'الأصوات والتجويد' },
+      { id: 'texts', name: 'النصوص الأدبية' },
+      { id: 'tafsir', name: 'التفسير' },
+      { id: 'fiqh', name: 'الفقه' },
+      { id: 'quran', name: 'القرآن الكريم' }
+    ];
+    const TYPE_LABELS = { pdf: 'ملف PDF', summary: 'ملخص ومذكّرة', video: 'تسجيل / شرح' };
+
+    let db = { lectures: [], announcement: { text: '', active: false }, schedule: [], customQuestions: [], exams: [], adminPassHash: DEFAULT_PASS_HASH };
+    let activeATab = 'lectures';
+
+    const escapeHtml = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const getCourseName = (id) => (COURSES.find(c => c.id === id) || { name: 'عام' }).name;
+    const toast = (m) => {
+      const el = document.getElementById('toast');
+      el.textContent = m; el.classList.remove('hidden','toast-anim'); void el.offsetWidth; el.classList.add('toast-anim');
+      clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    };
+    const setStatus = (t, ok=true) => {
+      const el = document.getElementById('syncStatus');
+      el.textContent = t; el.className = 'text-[11px] font-semibold ' + (ok ? 'text-emerald-700' : 'text-red-700');
+    };
+    async function sha256(str) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    const switchATab = (t) => {
+      activeATab = t;
+      ['lectures','announce','quiz','students','messages','chats','security'].forEach(k => {
+        document.getElementById('apanel-' + k).classList.toggle('hidden', k !== t);
+      });
+      document.querySelectorAll('.atab-btn').forEach(b => {
+        const on = b.dataset.atab === t;
+        b.className = on
+          ? 'atab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-[#5B1A2A] text-[#FAF5F2] transition'
+          : 'atab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap surface-alt text-[var(--muted)] hover:border-[#C8A25A] transition';
+      });
+    };
+
+    const populateSelects = () => {
+      document.getElementById('fCourse').innerHTML = COURSES.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+      document.getElementById('qCourse').innerHTML = COURSES.filter(c => c.id !== 'quran').map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+      document.getElementById('exSubject').innerHTML = COURSES.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+    };
+
+    async function fetchJsonRetry(url, retries = 1) {
+      let lastErr;
+      for (let i = 0; i <= retries; i++) {
+        try {
+          const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+          if (res.status === 429 || res.status === 405) throw new Error('ضغط طلبات مؤقت على السحابة المجانية — انتظر دقيقة وجرّب تحديث');
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return await res.json();
+        } catch (err) {
+          lastErr = err;
+          if (String(err && err.message || '').startsWith('429')) break;
+          if (i < retries) await new Promise(r => setTimeout(r, 400));
+        }
+      }
+      throw lastErr;
+    }
+
+    async function loadDB() {
+      const raw = await fetchJsonRetry(CLOUD_API, 2);
+      const data = (raw && raw.data) ? raw.data : raw;
+      db = {
+        lectures: Array.isArray(data.lectures) ? data.lectures : [],
+        announcement: data.announcement && typeof data.announcement === 'object' ? data.announcement : { text: '', active: false },
+        schedule: Array.isArray(data.schedule) ? data.schedule : [],
+        customQuestions: Array.isArray(data.customQuestions) ? data.customQuestions : [],
+        exams: Array.isArray(data.exams) ? data.exams : [],
+        adminPassHash: data.adminPassHash || DEFAULT_PASS_HASH
+      };
+      return db;
+    }
+
+    async function saveDB() {
+      setStatus('جاري الحفظ للكل...', true);
+      let latestExtra = {};
+      try {
+        const g = await fetch(CLOUD_API + '?t=' + Date.now(), { cache: 'no-store' });
+        if (g.ok) { const ed = ((await g.json()).data) || {}; if (Array.isArray(ed.paidBooks)) latestExtra.paidBooks = ed.paidBooks; }
+      } catch {}
+      const res = await fetch(CLOUD_API, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: 'sarh_alarabiya_main', data: Object.assign({}, db, latestExtra) })
+      });
+      if (!res.ok) throw new Error('PUT failed');
+      renderAllAdmin();
+      setStatus('تم التحديث لجميع الطلاب ✓ — ' + new Date().toLocaleTimeString('ar-EG'), true);
+    }
+
+    const renderAllAdmin = () => {
+      document.getElementById('countSpan').textContent = db.lectures.length;
+      document.getElementById('adminList').innerHTML = db.lectures.length
+        ? db.lectures.map(lec => `
+          <div class="card rounded-2xl p-4 space-y-2.5 flex flex-col justify-between">
+            <div class="space-y-1">
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#C8A25A]/15 text-[#7A5828]">${escapeHtml(TYPE_LABELS[lec.type] || 'ملف')}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold surface-alt text-[var(--muted)]">${escapeHtml(getCourseName(lec.courseId))}</span>
+              </div>
+              <h3 class="font-display font-bold text-base">${escapeHtml(lec.title)}</h3>
+              <p class="text-xs text-[var(--muted)] line-clamp-2">${escapeHtml(lec.notes || 'بدون وصف')}</p>
+            </div>
+            <div class="pt-2 border-t border-[var(--border)] flex gap-2">
+              <button type="button" data-edit="${lec.id}" class="flex-1 py-1.5 rounded-xl surface-alt text-xs font-bold">تعديل</button>
+              <button type="button" data-del="${lec.id}" class="px-3.5 py-1.5 rounded-xl border border-red-300 text-red-700 text-xs font-bold">حذف</button>
+            </div>
+          </div>`).join('')
+        : '<div class="col-span-full card rounded-2xl p-6 text-center text-sm text-[var(--muted)]">لا توجد محاضرات منشورة بعد.</div>';
+
+      document.getElementById('annTextInput').value = db.announcement.text || '';
+      document.getElementById('annActiveCheck').checked = !!db.announcement.active;
+
+      document.getElementById('adminScheduleList').innerHTML = db.schedule.length
+        ? db.schedule.map(r => `
+          <div class="card rounded-2xl p-3.5 flex items-center justify-between gap-3">
+            <div>
+              <div class="font-bold text-sm">${escapeHtml(r.subject)} — <span class="text-[#C8A25A]">${escapeHtml(r.day)}</span></div>
+              <div class="text-xs text-[var(--muted)]">${escapeHtml(r.time)} ${r.place ? '· ' + escapeHtml(r.place) : ''}</div>
+            </div>
+            <button type="button" data-del-sch="${r.id}" class="px-3 py-1 rounded-xl border border-red-300 text-red-700 text-xs font-bold">حذف</button>
+          </div>`).join('')
+        : '<div class="card rounded-2xl p-5 text-center text-xs text-[var(--muted)]">لا توجد مواعيد مضافة بعد.</div>';
+
+      const exBox = document.getElementById('adminExamsList');
+      if (exBox) {
+        const exArr = Array.isArray(db.exams) ? db.exams : [];
+        exBox.innerHTML = exArr.length
+          ? exArr.map(ex => `
+            <div class="card rounded-2xl p-3.5 flex items-center justify-between gap-3">
+              <div>
+                <div class="font-bold text-sm">${escapeHtml(ex.subject)} ${ex.title ? '— <span class="text-[#C8A25A]">' + escapeHtml(ex.title) + '</span>' : ''}</div>
+                <div class="text-xs text-[var(--muted)]">${escapeHtml(ex.date)} ${ex.time ? '· ' + escapeHtml(ex.time) : ''} ${ex.note ? '· ' + escapeHtml(ex.note) : ''}</div>
+              </div>
+              <button type="button" data-del-exam="${ex.id}" class="px-3 py-1 rounded-xl border border-red-300 text-red-700 text-xs font-bold">حذف</button>
+            </div>`).join('')
+          : '<div class="card rounded-2xl p-5 text-center text-xs text-[var(--muted)]">لا توجد مواعيد امتحانات مضافة بعد.</div>';
+      }
+
+      document.getElementById('adminQuizList').innerHTML = db.customQuestions.length
+        ? db.customQuestions.map(q => `
+          <div class="card rounded-2xl p-3.5 flex items-start justify-between gap-3">
+            <div class="space-y-1">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#C8A25A]/15 text-[#7A5828]">${escapeHtml(getCourseName(q.courseId))}</span>
+              <div class="font-bold text-sm">${escapeHtml(q.q)}</div>
+              <div class="text-xs text-emerald-700 font-semibold">الإجابة الصحيحة: ${escapeHtml((q.options || [])[q.answer] || '')}</div>
+            </div>
+            <button type="button" data-del-q="${q.id}" class="px-3 py-1 rounded-xl border border-red-300 text-red-700 text-xs font-bold shrink-0">حذف</button>
+          </div>`).join('')
+        : '<div class="card rounded-2xl p-5 text-center text-xs text-[var(--muted)]">لا توجد أسئلة مضافة يدوياً بعد (الأسئلة الافتراضية تعمل تلقائياً).</div>';
+    };
+
+    const resetLecForm = () => {
+      document.getElementById('lectureForm').reset();
+      document.getElementById('editId').value = '';
+      document.getElementById('formHeading').textContent = 'إضافة محاضرة جديدة للكل';
+      document.getElementById('submitBtn').textContent = 'نشر المحاضرة لكل الطلاب';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+    };
+
+    const openApp = async (skipLoad = false) => {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('adminApp').classList.remove('hidden');
+      populateSelects();
+      switchATab('lectures');
+      try {
+        if (!skipLoad) await loadDB();
+        renderAllAdmin();
+        setStatus('متصل بالسحابة ✓ — ' + new Date().toLocaleTimeString('ar-EG'), true);
+      } catch (err) {
+        const msg = (err && err.message) ? err.message : 'اتصال غير متاح';
+        setStatus('تعذّر التحميل: ' + msg, false);
+      }
+      fetchStudents();
+    };
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const val = document.getElementById('adminPassInput').value;
+      const hash = await sha256(val);
+      let serverHash = DEFAULT_PASS_HASH;
+      try { await loadDB(); serverHash = db.adminPassHash || DEFAULT_PASS_HASH; } catch {}
+      if (hash === serverHash) {
+        document.getElementById('loginError').classList.add('hidden');
+        try {
+          if (document.getElementById('rememberMe').checked) localStorage.setItem(AUTH_KEY, serverHash);
+          else sessionStorage.setItem(AUTH_KEY, serverHash);
+        } catch {}
+        openApp(true);
+      } else {
+        document.getElementById('loginError').classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      try { localStorage.removeItem(AUTH_KEY); sessionStorage.removeItem(AUTH_KEY); } catch {}
+      location.reload();
+    });
+
+    document.getElementById('lectureForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('editId').value;
+      const item = {
+        id: editId || ('lec-' + Date.now()),
+        courseId: document.getElementById('fCourse').value,
+        title: document.getElementById('fTitle').value.trim(),
+        type: document.getElementById('fType').value,
+        date: new Date().toISOString().slice(0, 10),
+        pages: document.getElementById('fPages').value.trim() || 'ملف دراسي',
+        url: document.getElementById('fUrl').value.trim(),
+        notes: document.getElementById('fNotes').value.trim()
+      };
+      db.lectures = editId ? db.lectures.map(x => x.id === editId ? item : x) : [item, ...db.lectures];
+      try { await saveDB(); resetLecForm(); toast(editId ? 'تم تعديل المحاضرة للكل ✓' : 'تم نشر المحاضرة للكل ✓'); }
+      catch { setStatus('فشل الحفظ', false); toast('تعذّر الحفظ'); }
+    });
+
+    document.getElementById('cancelEditBtn').addEventListener('click', resetLecForm);
+
+    document.getElementById('announceForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      db.announcement = {
+        text: document.getElementById('annTextInput').value.trim(),
+        active: document.getElementById('annActiveCheck').checked
+      };
+      try { await saveDB(); toast('تم تحديث التنبيه للكل ✓'); }
+      catch { toast('تعذّر حفظ التنبيه'); }
+    });
+
+    document.getElementById('scheduleForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      db.schedule.push({
+        id: 'sch-' + Date.now(),
+        day: document.getElementById('schDay').value.trim(),
+        time: document.getElementById('schTime').value.trim(),
+        subject: document.getElementById('schSubject').value.trim(),
+        place: document.getElementById('schPlace').value.trim()
+      });
+      try { await saveDB(); document.getElementById('scheduleForm').reset(); toast('تمت إضافة الموعد ✓'); }
+      catch { toast('تعذّر الحفظ'); }
+    });
+
+    document.getElementById('quizAddForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      db.customQuestions.push({
+        id: 'q-' + Date.now(),
+        courseId: document.getElementById('qCourse').value,
+        q: document.getElementById('qText').value.trim(),
+        options: [
+          document.getElementById('qOpt0').value.trim(),
+          document.getElementById('qOpt1').value.trim(),
+          document.getElementById('qOpt2').value.trim(),
+          document.getElementById('qOpt3').value.trim()
+        ],
+        answer: Number(document.getElementById('qAnswer').value),
+        explain: document.getElementById('qExplain').value.trim()
+      });
+      try { await saveDB(); document.getElementById('quizAddForm').reset(); toast('تمت إضافة السؤال للاختبارات ✓'); }
+      catch { toast('تعذّر الحفظ'); }
+    });
+
+    document.getElementById('passChangeForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('passChangeError');
+      const secPass = document.getElementById('secAuthPassInput').value;
+      const secHash = await sha256(secPass);
+      if (secHash !== MASTER_SECURITY_HASH) {
+        errEl.textContent = 'كلمة سر الأمان غير صحيحة — مش مسموح بتغيير كلمة سر الإدارة بدونها.';
+        errEl.classList.remove('hidden');
+        toast('كلمة سر الأمان غير صحيحة');
+        return;
+      }
+      const p1 = document.getElementById('newPassInput').value;
+      const p2 = document.getElementById('newPassConfirm').value;
+      if (p1 !== p2) {
+        errEl.textContent = 'كلمتا السر غير متطابقتين.';
+        errEl.classList.remove('hidden');
+        toast('كلمتا السر غير متطابقتين');
+        return;
+      }
+      const newHash = await sha256(p1);
+      const currentHash = db.adminPassHash || DEFAULT_PASS_HASH;
+      if (newHash === currentHash || newHash === DEFAULT_PASS_HASH) {
+        errEl.textContent = 'لا يمكن استخدام كلمة سر دخول الأدمن الحالية — اكتب كلمة سر جديدة مختلفة.';
+        errEl.classList.remove('hidden');
+        toast('اختر كلمة سر مختلفة عن الحالية');
+        return;
+      }
+      errEl.classList.add('hidden');
+      const prevHash = db.adminPassHash;
+      db.adminPassHash = newHash;
+      try {
+        await saveDB();
+        localStorage.setItem(AUTH_KEY, newHash);
+        document.getElementById('passChangeForm').reset();
+        toast('تم تغيير كلمة السر بنجاح ✓');
+      } catch {
+        db.adminPassHash = prevHash;
+        toast('تعذّر التحديث');
+      }
+    });
+
+    document.addEventListener('click', async (e) => {
+      const tb = e.target.closest('[data-atab]');
+      if (tb) { switchATab(tb.dataset.atab); return; }
+
+      const editBtn = e.target.closest('[data-edit]');
+      if (editBtn) {
+        const lec = db.lectures.find(l => l.id === editBtn.dataset.edit);
+        if (!lec) return;
+        document.getElementById('editId').value = lec.id;
+        document.getElementById('fTitle').value = lec.title || '';
+        document.getElementById('fCourse').value = lec.courseId || 'nahw';
+        document.getElementById('fType').value = lec.type || 'pdf';
+        document.getElementById('fPages').value = lec.pages || '';
+        document.getElementById('fUrl').value = lec.url || '';
+        document.getElementById('fNotes').value = lec.notes || '';
+        document.getElementById('formHeading').textContent = 'تعديل المحاضرة';
+        document.getElementById('submitBtn').textContent = 'حفظ التعديلات للكل';
+        document.getElementById('cancelEditBtn').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      const delBtn = e.target.closest('[data-del]');
+      if (delBtn) {
+        db.lectures = db.lectures.filter(l => l.id !== delBtn.dataset.del);
+        try { await saveDB(); toast('تم حذف المحاضرة'); } catch { toast('تعذّر الحذف'); }
+        return;
+      }
+
+      const delSch = e.target.closest('[data-del-sch]');
+      if (delSch) {
+        db.schedule = db.schedule.filter(r => r.id !== delSch.dataset.delSch);
+        try { await saveDB(); toast('تم حذف الموعد'); } catch { toast('تعذّر الحذف'); }
+        return;
+      }
+
+      const delQ = e.target.closest('[data-del-q]');
+      if (delQ) {
+        db.customQuestions = db.customQuestions.filter(q => q.id !== delQ.dataset.delQ);
+        try { await saveDB(); toast('تم حذف السؤال'); } catch { toast('تعذّر الحذف'); }
+      }
+    });
+
+    
+    // ================= REGISTERED STUDENTS MANAGEMENT =================
+    
+    async function __safeStudentsPut(url, patch) {
+      let existing = {};
+      try {
+        const g = await fetch(url + '?t=' + Date.now(), { cache: 'no-store' });
+        if (g.ok) existing = ((await g.json()).data) || {};
+      } catch {}
+      const merged = Object.assign({}, existing, patch, {
+        pdfOrders: Array.isArray(patch.pdfOrders) ? patch.pdfOrders : (Array.isArray(existing.pdfOrders) ? existing.pdfOrders : []),
+        bannedPhones: Array.isArray(patch.bannedPhones) ? patch.bannedPhones : (Array.isArray(existing.bannedPhones) ? existing.bannedPhones : [])
+      });
+      return fetch(url, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: 'sarh_alarabiya_students', data: merged })
+      });
+    }
+    const STUDENTS_API = 'https://api.restful-api.dev/objects/ff808181a2289a8e01a2ca5b037972a0';
+    let studentsList = [];
+    let bannedPhonesList = [];
+    let messagesList = [];
+    let chatsList = [];
+    let activeChatId = null;
+
+    const renderStudents = () => {
+      const q = ((document.getElementById('studentSearchInput') || {}).value || '').trim().toLowerCase();
+      const filtered = studentsList.filter(st => {
+        if (!q) return true;
+        return `${st.name} ${st.phone} ${st.gov} ${st.year} ${st.gender}`.toLowerCase().includes(q);
+      });
+      document.getElementById('studentsCount').textContent = studentsList.length;
+      const box = document.getElementById('adminStudentsList');
+      if (!filtered.length) {
+        box.innerHTML = '<div class="card rounded-2xl p-6 text-center text-xs text-[var(--muted)]">لا توجد تسجيلات مطابقة حالياً.</div>';
+        return;
+      }
+      box.innerHTML = filtered.map(st => `
+        <div class="card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="font-display font-bold text-base text-[#240D14] flex flex-wrap items-center gap-2">${escapeHtml(st.name)} ${bannedPhonesList.includes(String(st.phone || '').replace(/\D/g,'')) ? '<span class="px-2 py-0.5 rounded-lg bg-red-100 text-red-700 text-[10px] font-bold">محظور</span>' : ''}</div>
+            <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+              <span class="px-2 py-0.5 rounded-lg bg-[#5B1A2A]/10 text-[#5B1A2A]" dir="ltr">${escapeHtml(st.phone)}</span>
+              <span class="px-2 py-0.5 rounded-lg bg-[#C8A25A]/15 text-[#7A5828]">${escapeHtml(st.year)}</span>
+              <span class="px-2 py-0.5 rounded-lg surface-alt text-[var(--muted)]">${escapeHtml(st.gender)}</span>
+              <span class="px-2 py-0.5 rounded-lg surface-alt text-[var(--muted)]">${escapeHtml(st.gov)}</span>
+            </div>
+            <div class="text-[11px] text-[var(--muted)]">تاريخ التسجيل: ${escapeHtml(st.registeredAt || '')}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0 self-start sm:self-center">
+            <button type="button" data-ban-phone="${escapeHtml(String(st.phone || '').replace(/\D/g,''))}" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${bannedPhonesList.includes(String(st.phone || '').replace(/\D/g,'')) ? 'bg-emerald-700 text-white' : 'bg-[#5B1A2A] text-[#FAF6F1]'}">${bannedPhonesList.includes(String(st.phone || '').replace(/\D/g,'')) ? 'إلغاء الحظر' : 'حظر نهائي'}</button>
+            <button type="button" data-del-stu="${st.id}" class="px-3 py-1.5 rounded-xl border border-red-300 text-red-700 text-xs font-bold">حذف</button>
+          </div>
+        </div>
+      `).join('');
+    };
+
+    const STUDENTS_CACHE_KEY = 'sarh_admin_students_cache_v1';
+    async function fetchStudents() {
+      try {
+        const raw = await fetchJsonRetry(STUDENTS_API, 2);
+        const data = (raw && raw.data) ? raw.data : raw;
+        studentsList = Array.isArray(data.students) ? data.students : [];
+        bannedPhonesList = Array.isArray(data.bannedPhones) ? data.bannedPhones : [];
+        messagesList = Array.isArray(data.messages) ? data.messages : [];
+        chatsList = Array.isArray(data.chats) ? data.chats : [];
+        if (typeof renderAdminChats === 'function') renderAdminChats();
+        renderMessages();
+        try { localStorage.setItem(STUDENTS_CACHE_KEY, JSON.stringify(studentsList)); } catch {}
+        renderStudents();
+        setStatus('متصل بالسحابة ✓ — ' + new Date().toLocaleTimeString('ar-EG'), true);
+      } catch (err) {
+        try {
+          const cached = JSON.parse(localStorage.getItem(STUDENTS_CACHE_KEY) || 'null');
+          if (Array.isArray(cached) && cached.length) {
+            studentsList = cached;
+            renderStudents();
+            toast('تم عرض آخر نسخة محفوظة (ضعف اتصال بالسحابة)');
+            return;
+          }
+        } catch {}
+        toast('تعذّر تحميل الطلاب (' + ((err && err.message) || 'خطأ شبكة') + ')');
+      }
+    }
+
+    document.getElementById('refreshStudentsBtn').addEventListener('click', fetchStudents);
+    document.getElementById('studentSearchInput').addEventListener('input', renderStudents);
+
+    document.getElementById('exportStudentsCsvBtn').addEventListener('click', () => {
+      if (!studentsList.length) { toast('لا توجد بيانات للتصدير'); return; }
+      const header = ['الاسم الثلاثي', 'رقم التليفون', 'الفرقة', 'النوع', 'المحافظة', 'تاريخ التسجيل'];
+      const rows = studentsList.map(st => [st.name, st.phone, st.year, st.gender, st.gov, st.registeredAt].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
+      const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'sarh-students.csv';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      toast('تم تصدير ملف Excel (CSV) ✓');
+    });
+
+    document.addEventListener('click', async (e) => {
+      const tb = e.target.closest('[data-atab="students"]');
+      if (tb) fetchStudents();
+
+      const delStu = e.target.closest('[data-del-stu]');
+      if (delStu) {
+        const prev = studentsList.slice();
+        studentsList = studentsList.filter(x => x.id !== delStu.dataset.delStu);
+        try {
+          const res = await __safeStudentsPut(STUDENTS_API, { students: studentsList, messages: messagesList, chats: chatsList });
+          if (!res.ok) throw new Error('PUT ' + res.status);
+          renderStudents();
+          toast('تم حذف الطالب');
+        } catch {
+          studentsList = prev;
+          toast('تعذّر الحذف');
+        }
+      }
+    });
+
+    function renderMessages() {
+      const cnt = document.getElementById('messagesCount');
+      const box = document.getElementById('adminMessagesList');
+      if (cnt) cnt.textContent = messagesList.length;
+      if (!box) return;
+      if (!messagesList.length) {
+        box.innerHTML = '<div class="card rounded-2xl p-6 text-center text-xs text-[var(--muted)]">لا توجد رسائل أو مقترحات حالياً.</div>';
+        return;
+      }
+      box.innerHTML = messagesList.map(m => `
+        <div class="card rounded-2xl p-4 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="font-display font-bold text-sm text-[#240D14]">${escapeHtml(m.name || 'طالب')} ${m.phone ? '<span class="text-xs font-normal text-[var(--muted)]" dir="ltr">(' + escapeHtml(m.phone) + ')</span>' : ''}</div>
+              <div class="flex flex-wrap gap-1.5 mt-1 text-[11px] font-semibold">
+                <span class="px-2 py-0.5 rounded-lg bg-[#C8A25A]/15 text-[#7A5828]">${escapeHtml(m.course || 'عام')}</span>
+                <span class="text-[var(--muted)]">${escapeHtml(m.createdAt || '')}</span>
+              </div>
+            </div>
+            <button type="button" data-del-msg="${m.id}" class="px-3 py-1 rounded-xl border border-red-300 text-red-700 text-xs font-bold shrink-0">حذف</button>
+          </div>
+          <p class="text-sm text-[#240D14] leading-relaxed whitespace-pre-line">${escapeHtml(m.text || '')}</p>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('refreshMessagesBtn').addEventListener('click', fetchStudents);
+
+    document.getElementById('examForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!Array.isArray(db.exams)) db.exams = [];
+      db.exams.push({
+        id: 'ex-' + Date.now(),
+        subject: document.getElementById('exSubject').value,
+        title: document.getElementById('exTitle').value.trim(),
+        date: document.getElementById('exDate').value,
+        time: document.getElementById('exTime').value,
+        note: document.getElementById('exNote').value.trim()
+      });
+      try { await saveDB(); document.getElementById('examForm').reset(); toast('تمت إضافة الامتحان ✓'); }
+      catch { toast('تعذّر الحفظ'); }
+    });
+
+    document.addEventListener('click', async (e) => {
+      const tbMsg = e.target.closest('[data-atab="messages"]');
+      if (tbMsg) fetchStudents();
+
+      const delEx = e.target.closest('[data-del-exam]');
+      if (delEx) {
+        db.exams = (db.exams || []).filter(x => x.id !== delEx.dataset.delExam);
+        try { await saveDB(); toast('تم حذف الامتحان'); } catch { toast('تعذّر الحذف'); }
+      }
+
+      const delMsg = e.target.closest('[data-del-msg]');
+      if (delMsg) {
+        const prev = messagesList.slice();
+        messagesList = messagesList.filter(x => x.id !== delMsg.dataset.delMsg);
+        try {
+          const res = await __safeStudentsPut(STUDENTS_API, { students: studentsList, messages: messagesList, chats: chatsList });
+          if (!res.ok) throw new Error('PUT ' + res.status);
+          renderMessages();
+          toast('تم حذف الرسالة');
+        } catch {
+          messagesList = prev;
+          toast('تعذّر الحذف');
+        }
+      }
+    });
+
+    (async () => {
+      try {
+        const saved = localStorage.getItem(AUTH_KEY) || sessionStorage.getItem(AUTH_KEY);
+        if (saved) {
+          await loadDB();
+          if (saved === (db.adminPassHash || DEFAULT_PASS_HASH)) openApp(true);
+        }
+      } catch {}
+    })();
+  
+    function escChat(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+    function fmtAdmTime(ts) {
+      try { return new Date(ts).toLocaleString('ar-EG', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' }); } catch { return ''; }
+    }
+    function renderAdminChats() {
+      const cnt = document.getElementById('chatsCount');
+      const listEl = document.getElementById('adminChatThreads');
+      const msgsEl = document.getElementById('adminChatMessages');
+      const nameEl = document.getElementById('adminActiveChatName');
+      const delBtn = document.getElementById('deleteActiveChatBtn');
+      if (!listEl) return;
+      if (cnt) cnt.textContent = String(chatsList.length);
+      if (!chatsList.length) {
+        listEl.innerHTML = '<div class="text-xs text-[var(--muted)] surface-alt rounded-xl p-4 text-center">لا توجد محادثات من الطلاب بعد.</div>';
+        msgsEl.innerHTML = '<div class="text-xs text-[var(--muted)] text-center p-6">عندما يراسل أي طالب المنصة ستظهر رسالته هنا.</div>';
+        delBtn.classList.add('hidden');
+        return;
+      }
+      const sorted = chatsList.slice().sort((a,b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      if (!activeChatId || !sorted.some(c => c.id === activeChatId)) activeChatId = sorted[0].id;
+      listEl.innerHTML = sorted.map(c => {
+        const last = (c.messages && c.messages.length) ? c.messages[c.messages.length - 1] : null;
+        const on = c.id === activeChatId;
+        return `<button type="button" data-open-chat="${escChat(c.id)}" class="w-full p-3 rounded-xl border text-right transition ${on ? 'bg-[#5B1A2A] text-[#FAF5F2] border-[#C8A25A]' : 'surface-alt border-[var(--border)] hover:border-[#C8A25A]'}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold truncate">${escChat(c.name || 'طالب')}</span>
+            <span class="text-[10px] opacity-75">${c.messages ? c.messages.length : 0}</span>
+          </div>
+          ${c.phone ? `<div class="text-[10px] opacity-75 mt-0.5" dir="ltr">${escChat(c.phone)}</div>` : ''}
+          <div class="text-[11px] opacity-85 truncate mt-1">${last ? escChat(last.text) : ''}</div>
+        </button>`;
+      }).join('');
+
+      const active = chatsList.find(c => c.id === activeChatId);
+      if (active) {
+        nameEl.textContent = `${active.name || 'طالب'}${active.phone ? ' · ' + active.phone : ''}`;
+        delBtn.classList.remove('hidden');
+        const arr = Array.isArray(active.messages) ? active.messages : [];
+        msgsEl.innerHTML = arr.map(m => {
+          const isAdmin = m.sender === 'admin';
+          return `<div class="flex ${isAdmin ? 'justify-start' : 'justify-end'}">
+            <div class="max-w-[82%] rounded-2xl px-3.5 py-2 space-y-0.5 ${isAdmin ? 'bg-[#5B1A2A] text-[#FAF5F2]' : 'surface-alt border border-[var(--border)] text-[var(--text)]'}">
+              <div class="text-xs leading-relaxed whitespace-pre-wrap">${escChat(m.text)}</div>
+              <div class="text-[9px] opacity-70 text-left">${escChat(fmtAdmTime(m.ts))}</div>
+            </div>
+          </div>`;
+        }).join('');
+        msgsEl.scrollTop = msgsEl.scrollHeight;
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const tb = e.target.closest('[data-atab="chats"]');
+      if (tb) { fetchStudents(); }
+      const ch = e.target.closest('[data-open-chat]');
+      if (ch) { activeChatId = ch.dataset.openChat; renderAdminChats(); }
+    });
+    const refChatsBtn = document.getElementById('refreshChatsBtn');
+    if (refChatsBtn) refChatsBtn.addEventListener('click', () => fetchStudents());
+
+    const admReplyForm = document.getElementById('adminChatReplyForm');
+    if (admReplyForm) {
+      admReplyForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('adminChatReplyInput');
+        const btn = document.getElementById('adminChatReplyBtn');
+        const text = inp.value.trim();
+        if (!text || !activeChatId) return;
+        const thread = chatsList.find(c => c.id === activeChatId);
+        if (!thread) return;
+        btn.disabled = true; btn.textContent = '...';
+        if (!Array.isArray(thread.messages)) thread.messages = [];
+        thread.messages.push({ sender: 'admin', text, ts: Date.now() });
+        thread.updatedAt = Date.now();
+        try {
+          const res = await __safeStudentsPut(STUDENTS_API, { students: studentsList, messages: messagesList, chats: chatsList });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          inp.value = '';
+          renderAdminChats();
+          if (typeof toast === 'function') toast('تم إرسال ردك للطالب ✓');
+        } catch {
+          if (typeof toast === 'function') toast('تعذر إرسال الرد');
+        } finally {
+          btn.disabled = false; btn.textContent = 'إرسال الرد';
+        }
+      });
+    }
+
+    const delChatBtn = document.getElementById('deleteActiveChatBtn');
+    if (delChatBtn) {
+      delChatBtn.addEventListener('click', async () => {
+        if (!activeChatId) return;
+        const prev = chatsList.slice();
+        chatsList = chatsList.filter(c => c.id !== activeChatId);
+        activeChatId = null;
+        try {
+          await __safeStudentsPut(STUDENTS_API, { students: studentsList, messages: messagesList, chats: chatsList });
+          renderAdminChats();
+          if (typeof toast === 'function') toast('تم حذف المحادثة');
+        } catch { chatsList = prev; renderAdminChats(); }
+      });
+    }
+
+</script>
+
+  <script>
+    (function(){
+      const SB_STORE_KEY = 'ibn_alazhar_supabase_storage_v1';
+      const urlIn = document.getElementById('sbUrlInput');
+      const keyIn = document.getElementById('sbKeyInput');
+      const bucketIn = document.getElementById('sbBucketInput');
+      const badge = document.getElementById('storageConnBadge');
+      const saveBtn = document.getElementById('saveStorageBtn');
+      const clearBtn = document.getElementById('clearStorageBtn');
+      const fileIn = document.getElementById('directFileInput');
+      const progWrap = document.getElementById('directUploadProgressWrap');
+      const progBar = document.getElementById('directUploadBar');
+      const statusEl = document.getElementById('directUploadStatus');
+      const errEl = document.getElementById('directUploadErr');
+      const detailsEl = document.getElementById('storageSetupDetails');
+
+      function getCfg() {
+        try { return JSON.parse(localStorage.getItem(SB_STORE_KEY) || 'null'); } catch { return null; }
+      }
+      function refreshBadge() {
+        const cfg = getCfg();
+        if (cfg && cfg.url && cfg.key) {
+          badge.textContent = 'مربوطة وجاهزة ✓';
+          badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+          if (urlIn && !urlIn.value) urlIn.value = cfg.url;
+          if (keyIn && !keyIn.value) keyIn.value = cfg.key;
+          if (bucketIn) bucketIn.value = cfg.bucket || 'lectures';
+        } else {
+          badge.textContent = 'غير مربوطة بعد';
+          badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+        }
+      }
+      function showErr(msg) {
+        if (!errEl) return;
+        errEl.textContent = msg;
+        errEl.classList.remove('hidden');
+      }
+      function clearErr() {
+        if (!errEl) return;
+        errEl.textContent = '';
+        errEl.classList.add('hidden');
+      }
+      if (saveBtn) {
+        saveBtn.addEventListener('click', () => {
+          clearErr();
+          const url = (urlIn.value || '').trim().replace(/\/+$/, '');
+          const key = (keyIn.value || '').trim();
+          const bucket = (bucketIn.value || 'lectures').trim();
+          if (!/^https:\/\/.+\.supabase\.co$/i.test(url) || key.length < 20) {
+            showErr('من فضلك أدخل Project URL صحيح (ينتهي بـ .supabase.co) ومفتاح anon key كامل.');
+            return;
+          }
+          localStorage.setItem(SB_STORE_KEY, JSON.stringify({ url, key, bucket }));
+          refreshBadge();
+          if (typeof statusEl !== 'undefined' && progWrap) {
+            progWrap.classList.remove('hidden');
+            progBar.style.width = '100%';
+            statusEl.textContent = 'تم حفظ وربط مساحة التخزين بنجاح! اختر أي PDF أو تسجيل صوتي لرفعه الآن.';
+          }
+        });
+      }
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          localStorage.removeItem(SB_STORE_KEY);
+          if (urlIn) urlIn.value = '';
+          if (keyIn) keyIn.value = '';
+          if (bucketIn) bucketIn.value = 'lectures';
+          refreshBadge();
+          clearErr();
+        });
+      }
+      if (fileIn) {
+        fileIn.addEventListener('change', () => {
+          clearErr();
+          const file = fileIn.files && fileIn.files[0];
+          if (!file) return;
+          const cfg = getCfg();
+          if (!cfg || !cfg.url || !cfg.key) {
+            if (detailsEl) detailsEl.open = true;
+            showErr('اربط مساحة التخزين المجانية (Supabase) أولاً من الإعدادات بالأسفل — بتاخد دقيقتين مرة واحدة فقط وبعدها ترفع مباشرة.');
+            fileIn.value = '';
+            return;
+          }
+          const ext = (file.name.split('.').pop() || '').toLowerCase();
+          const fTypeEl = document.getElementById('fType');
+          const fTitleEl = document.getElementById('fTitle');
+          const fUrlEl = document.getElementById('fUrl');
+          if (fTitleEl && !fTitleEl.value.trim()) {
+            fTitleEl.value = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
+          }
+          if (fTypeEl) {
+            if (ext === 'pdf' || file.type === 'application/pdf') fTypeEl.value = 'pdf';
+            else if (/^(mp3|m4a|wav|ogg|aac)$/.test(ext) || (file.type || '').startsWith('audio/')) fTypeEl.value = 'audio';
+            else if (/^(mp4|webm|mov)$/.test(ext) || (file.type || '').startsWith('video/')) fTypeEl.value = 'video';
+          }
+          const bucket = encodeURIComponent(cfg.bucket || 'lectures');
+          const safeBase = (ext || 'bin').replace(/[^a-z0-9]/g, '');
+          const objectPath = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${safeBase}`;
+          const endpoint = `${cfg.url}/storage/v1/object/${bucket}/${objectPath}`;
+          const publicUrl = `${cfg.url}/storage/v1/object/public/${bucket}/${objectPath}`;
+
+          progWrap.classList.remove('hidden');
+          progBar.style.width = '5%';
+          statusEl.textContent = `جاري رفع "${file.name}" (${(file.size / (1024*1024)).toFixed(2)} MB)...`;
+
+          const xhr = new XMLHttpRequest();
+          xhr.open('POST', endpoint, true);
+          xhr.setRequestHeader('Authorization', `Bearer ${cfg.key}`);
+          xhr.setRequestHeader('apikey', cfg.key);
+          xhr.setRequestHeader('x-upsert', 'true');
+          xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+          xhr.upload.onprogress = (ev) => {
+            if (ev.lengthComputable) {
+              const pct = Math.min(99, Math.round((ev.loaded / ev.total) * 100));
+              progBar.style.width = pct + '%';
+              statusEl.textContent = `جاري الرفع: ${pct}% — لا تغلق الصفحة...`;
+            }
+          };
+          xhr.onload = () => {
+            if (xhr.status >= 200 && xhr.status < 300) {
+              progBar.style.width = '100%';
+              statusEl.textContent = 'تم رفع الملف بنجاح! اضغط «نشر المحاضرة لكل الطلاب» لإضافته للمنصة.';
+              if (fUrlEl) fUrlEl.value = publicUrl;
+            } else {
+              progBar.style.width = '0%';
+              showErr(`فشل الرفع (${xhr.status}): تأكد أن الـ Bucket (${cfg.bucket || 'lectures'}) مضبوط Public وأن Policies تسمح بـ INSERT.`);
+            }
+            fileIn.value = '';
+          };
+          xhr.onerror = () => {
+            progBar.style.width = '0%';
+            showErr('تعذر الاتصال بخادم التخزين — تأكد من الإنترنت وصحة رابط المشروع.');
+            fileIn.value = '';
+          };
+          xhr.send(file);
+        });
+      }
+      refreshBadge();
+    })();
+  </script>
+
+  <script>
+    (function(){
+      const passBtn = document.getElementById('toggleAdminPassBtn');
+      const passInp = document.getElementById('adminPassInput');
+      if (passBtn && passInp) {
+        passBtn.addEventListener('click', () => {
+          const isPw = passInp.type === 'password';
+          passInp.type = isPw ? 'text' : 'password';
+          passBtn.textContent = isPw ? 'إخفاء' : 'إظهار';
+        });
+      }
+      function syncKpis() {
+        const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+        const lecN = document.getElementById('countSpan');
+        const stuN = document.getElementById('studentsCount');
+        const msgN = document.getElementById('messagesCount');
+        if (lecN) setT('kpiLectures', lecN.textContent || '0');
+        if (stuN) setT('kpiStudents', stuN.textContent || '0');
+        if (msgN) setT('kpiMessages', msgN.textContent || '0');
+        if (typeof chatsList !== 'undefined' && Array.isArray(chatsList)) setT('kpiChats', String(chatsList.length));
+      }
+      document.addEventListener('click', (e) => {
+        const jb = e.target.closest('[data-jump-tab]');
+        if (jb) {
+          const target = document.querySelector(`[data-atab="${jb.dataset.jumpTab}"]`);
+          if (target) target.click();
+        }
+      });
+      setInterval(syncKpis, 1200);
+      syncKpis();
+    })();
+  </script>
+
+  <script>
+    (function(){
+      const M_API = 'https://api.restful-api.dev/objects/ff808181a2289a8e01a2ca55602e727c';
+      const S_API = 'https://api.restful-api.dev/objects/ff808181a2289a8e01a2ca5b037972a0';
+      let paidBooks = [];
+      let pdfOrders = [];
+
+      function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+      function renderPdfStore() {
+        const bc = document.getElementById('pdfBooksCount');
+        const oc = document.getElementById('pdfOrdersCount');
+        if (bc) bc.textContent = String(paidBooks.length);
+        if (oc) oc.textContent = String(pdfOrders.length);
+        const bBox = document.getElementById('adminPdfBooksList');
+        const oBox = document.getElementById('adminPdfOrdersList');
+        if (bBox) {
+          bBox.innerHTML = paidBooks.length ? paidBooks.map(b => `
+            <div class="card rounded-2xl p-4 space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="font-bold text-sm text-[#5B1A2A]">${esc(b.title)}</div>
+                <span class="text-xs font-extrabold px-2 py-0.5 rounded-lg bg-[#C8A25A]/20 text-[#7A5828]">${esc(b.price)} ج.م</span>
+              </div>
+              <div class="text-[11px] text-[var(--muted)]" dir="ltr">كاش: ${esc(b.cashNumber)}</div>
+              <div class="flex gap-2 pt-1">
+                <a href="${esc(b.url)}" target="_blank" class="px-3 py-1 rounded-xl surface-alt text-xs font-bold">معاينة PDF</a>
+                <button type="button" data-del-pdfbook="${esc(b.id)}" class="px-3 py-1 rounded-xl border border-red-300 text-red-700 text-xs font-bold">حذف</button>
+              </div>
+            </div>
+          `).join('') : '<div class="card rounded-2xl p-5 text-center text-xs text-[var(--muted)] md:col-span-2">لا توجد مذكرات مدفوعة مضافة بعد.</div>';
+        }
+        if (oBox) {
+          oBox.innerHTML = pdfOrders.length ? pdfOrders.map(o => {
+            const stBadge = o.status === 'approved'
+              ? '<span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-[10px] font-bold">تمت الموافقة ✓</span>'
+              : o.status === 'rejected'
+                ? '<span class="px-2 py-0.5 rounded-lg bg-rose-100 text-rose-800 text-[10px] font-bold">مرفوض</span>'
+                : '<span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-[10px] font-bold">قيد المراجعة</span>';
+            return `
+              <div class="card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-bold text-sm text-[#5B1A2A]">${esc(o.bookTitle)}</span>
+                    ${stBadge}
+                  </div>
+                  <div class="text-xs text-[var(--muted)]">${esc(o.studentName)} • <span dir="ltr">${esc(o.studentPhone)}</span> • ${esc(o.price)} ج.م</div>
+                  <div class="text-[11px] font-semibold text-[#2F5D50]">الرقم المحوِّل: <span dir="ltr">${esc(o.senderWallet)}</span> | مرجع: ${esc(o.txRef || '—')}${o.screenshotName ? ' | صورة: ' + esc(o.screenshotName) : ''}</div>
+                </div>
+                <div class="flex gap-2 shrink-0">
+                  <button type="button" data-ord-act="approved" data-ord-id="${esc(o.id)}" class="px-3 py-1.5 rounded-xl bg-emerald-700 text-white text-xs font-bold">موافقة وفتح PDF</button>
+                  <button type="button" data-ord-act="rejected" data-ord-id="${esc(o.id)}" class="px-3 py-1.5 rounded-xl border border-red-300 text-red-700 text-xs font-bold">رفض</button>
+                </div>
+              </div>
+            `;
+          }).join('') : '<div class="card rounded-2xl p-5 text-center text-xs text-[var(--muted)]">لا توجد طلبات شراء حتى الآن.</div>';
+        }
+      }
+
+      async function loadPdfStore() {
+        try {
+          const [mr, sr] = await Promise.all([
+            fetch(M_API + '?t=' + Date.now(), { cache: 'no-store' }),
+            fetch(S_API + '?t=' + Date.now(), { cache: 'no-store' })
+          ]);
+          if (mr.ok) { const md = (await mr.json()).data || {}; paidBooks = Array.isArray(md.paidBooks) ? md.paidBooks : []; }
+          if (sr.ok) { const sd = (await sr.json()).data || {}; pdfOrders = Array.isArray(sd.pdfOrders) ? sd.pdfOrders : []; }
+          renderPdfStore();
+        } catch {}
+      }
+
+      async function savePaidBooks(nextBooks) {
+        const mr = await fetch(M_API + '?t=' + Date.now(), { cache: 'no-store' });
+        const raw = mr.ok ? await mr.json() : {};
+        const d = raw.data || {};
+        d.paidBooks = nextBooks;
+        const put = await fetch(M_API, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: raw.name || 'sarh_alarabiya_db', data: d }) });
+        if (!put.ok) throw new Error('HTTP ' + put.status);
+        paidBooks = nextBooks;
+        renderPdfStore();
+      }
+
+      async function savePdfOrders(nextOrders) {
+        const sr = await fetch(S_API + '?t=' + Date.now(), { cache: 'no-store' });
+        const raw = sr.ok ? await sr.json() : {};
+        const d = raw.data || {};
+        d.pdfOrders = nextOrders;
+        const put = await fetch(S_API, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: raw.name || 'sarh_alarabiya_students', data: d }) });
+        if (!put.ok) throw new Error('HTTP ' + put.status);
+        pdfOrders = nextOrders;
+        renderPdfStore();
+      }
+
+      const form = document.getElementById('pdfBookForm');
+      if (form) {
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const btn = document.getElementById('pbSubmitBtn');
+          btn.disabled = true; btn.textContent = 'جاري النشر...';
+          try {
+            const book = {
+              id: 'pbk-' + Date.now(),
+              title: document.getElementById('pbTitle').value.trim(),
+              price: document.getElementById('pbPrice').value.trim(),
+              cashNumber: document.getElementById('pbCash').value.trim(),
+              url: document.getElementById('pbUrl').value.trim(),
+              desc: document.getElementById('pbDesc').value.trim(),
+              createdAt: new Date().toISOString().slice(0, 10)
+            };
+            await savePaidBooks([book, ...paidBooks]);
+            form.reset();
+            if (typeof toast === 'function') toast('تم نشر المذكرة في المتجر ✓');
+          } catch { if (typeof toast === 'function') toast('تعذّر الحفظ، حاول مرة أخرى'); }
+          finally { btn.disabled = false; btn.textContent = 'نشر المذكرة في المتجر'; }
+        });
+      }
+
+      const refBtn = document.getElementById('refreshPdfStoreBtn');
+      if (refBtn) refBtn.addEventListener('click', loadPdfStore);
+
+      document.addEventListener('click', async (e) => {
+        if (e.target.closest('[data-atab="pdfstore"]')) { loadPdfStore(); return; }
+        const delB = e.target.closest('[data-del-pdfbook]');
+        if (delB) {
+          try { await savePaidBooks(paidBooks.filter(x => x.id !== delB.dataset.delPdfbook)); if (typeof toast === 'function') toast('تم حذف المذكرة'); }
+          catch { if (typeof toast === 'function') toast('تعذّر الحذف'); }
+          return;
+        }
+        const act = e.target.closest('[data-ord-act]');
+        if (act) {
+          const next = pdfOrders.map(o => o.id === act.dataset.ordId ? Object.assign({}, o, { status: act.dataset.ordAct }) : o);
+          try { await savePdfOrders(next); if (typeof toast === 'function') toast(act.dataset.ordAct === 'approved' ? 'تمت الموافقة — اتفتح الـ PDF للطالب ✓' : 'تم رفض الطلب'); }
+          catch { if (typeof toast === 'function') toast('تعذّر تحديث الطلب'); }
+        }
+      });
+    })();
+  </script>
+
+  <script>
+    (function(){
+      async function toggleBan(rawPhone) {
+        const ph = String(rawPhone || '').replace(/\D/g, '');
+        if (!ph) return;
+        const already = bannedPhonesList.includes(ph);
+        const next = already ? bannedPhonesList.filter(x => x !== ph) : [ph, ...bannedPhonesList];
+        try {
+          const res = await __safeStudentsPut(STUDENTS_API, { students: studentsList, messages: messagesList, chats: chatsList, bannedPhones: next });
+          if (!res.ok) throw new Error('PUT ' + res.status);
+          bannedPhonesList = next;
+          renderStudents();
+          const note = document.getElementById('bannedCountNote');
+          if (note) note.textContent = bannedPhonesList.length ? `الأرقام المحظورة حالياً (${bannedPhonesList.length}): ${bannedPhonesList.join(' ، ')}` : 'لا يوجد أعضاء محظورون حالياً.';
+          if (typeof toast === 'function') toast(already ? 'تم إلغاء حظر العضو ✓' : 'تم حظر العضو نهائياً من المنصة ✓');
+        } catch {
+          if (typeof toast === 'function') toast('تعذّر تحديث حالة الحظر');
+        }
+      }
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-ban-phone]');
+        if (b) toggleBan(b.dataset.banPhone);
+      });
+      const mf = document.getElementById('manualBanForm');
+      if (mf) {
+        mf.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const inp = document.getElementById('manualBanPhone');
+          const ph = (inp.value || '').replace(/\D/g, '');
+          if (!/^(010|011|012|015)\d{8}$/.test(ph)) { if (typeof toast === 'function') toast('أدخل رقم موبايل مصري صحيح (11 رقم)'); return; }
+          if (bannedPhonesList.includes(ph)) { if (typeof toast === 'function') toast('هذا الرقم محظور بالفعل'); return; }
+          toggleBan(ph);
+          inp.value = '';
+        });
+      }
+    })();
+  </script>
+  <script src="admin-pro.js" defer></script>
+</body>
+</html>
