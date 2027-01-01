@@ -70,6 +70,7 @@
       '.ia-chat-sender-tag { display:flex; align-items:center; gap:5px; font-size:10px; font-weight:800; margin-bottom:2px; letter-spacing:.01em; }',
       '.ia-chat-sender-tag.admin { color:#F0D594; }',
       '.ia-chat-sender-tag.student { color:#5B1A2A; }',
+      '.ia-sec-overlay { position:fixed; inset:0; z-index:9990; display:none; align-items:stretch; justify-content:stretch; padding:0; background:rgba(20,7,11,.78); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }',
       '#iaMasterModal { position:fixed; inset:0; z-index:9998; display:none; align-items:center; justify-content:center; padding:16px; background:rgba(20,7,11,.68); backdrop-filter:blur(4px); }',
       '#iaMasterModal.open { display:flex; }',
       '#iaMasterBox { width:100%; max-width:400px; background:#FFFDFB; border:1.5px solid #C8A25A; border-radius:24px; padding:24px; box-shadow:0 24px 60px rgba(0,0,0,.35); animation:iaPop .2s ease; }',
@@ -793,8 +794,13 @@
     };
 
     document.getElementById('iaCfgSavePubPassBtn').onclick = async function () {
+      var pbtn = this;
       var np = (document.getElementById('iaCfgNewPubPass').value || '').trim();
       if (np.length < 6) { if (typeof toast === 'function') toast('كلمة السر لازم تكون 6 أحرف على الأقل'); return; }
+      if (pbtn.disabled) return;
+      pbtn.disabled = true;
+      var origP = pbtn.textContent;
+      pbtn.textContent = 'جاري التحديث...';
       try {
         var h = await sha256HexLocal(np);
         var r2 = await fetch(CLOUD_MAIN_URL + '?t=' + Date.now());
@@ -813,10 +819,18 @@
         if (typeof toast === 'function') toast('تم تحديث كلمة سر النشر العادية ✓');
       } catch (e) {
         if (typeof toast === 'function') toast('تعذّر تحديث كلمة السر — جرّب تاني');
+      } finally {
+        pbtn.disabled = false;
+        pbtn.textContent = origP;
       }
     };
 
     document.getElementById('iaCfgSaveAllBtn').onclick = async function () {
+      var sbtn = this;
+      if (sbtn.disabled) return;
+      sbtn.disabled = true;
+      var origTxt = sbtn.textContent;
+      sbtn.textContent = 'جاري الحفظ...';
       var feats = {};
       togglesEl.querySelectorAll('[data-ia-cfg-feat]').forEach(function (chk) {
         feats[chk.dataset.iaCfgFeat] = !!chk.checked;
@@ -849,6 +863,9 @@
         if (typeof toast === 'function') toast('تم حفظ الإعدادات وتطبيقها لايف على المنصة ✓');
       } catch (e) {
         if (typeof toast === 'function') toast('تعذّر الحفظ مؤقتاً — جرّب تاني');
+      } finally {
+        sbtn.disabled = false;
+        sbtn.textContent = origTxt;
       }
     };
 
