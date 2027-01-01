@@ -135,8 +135,7 @@
       background-size: cover;
       background-position: center top;
       background-repeat: no-repeat;
-      transform: translateZ(0);
-      will-change: transform;
+      /* transform removed in v56 so position:fixed bottom nav & modals anchor to viewport */
     }
     .dark body {
       background-image: linear-gradient(to bottom, rgba(20,9,13,0.88), rgba(20,9,13,0.95)), url('bg-azhar.jpg');
@@ -555,6 +554,17 @@
     #iaSplash.ia-splash-hide {
       pointer-events: none !important;
       display: none !important;
+    }
+    @media (max-width: 767px) {
+      nav.safe-bottom-nav {
+        display: block !important;
+        position: fixed !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        z-index: 40 !important;
+        transform: none !important;
+      }
     }
   </style>
 
@@ -1253,8 +1263,8 @@
   </main>
 
   <!-- Mobile Bottom Navigation (Upgraded Modern Icons) -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[#C8A25A]/25 bg-[var(--surface)] shadow-[0_-6px_24px_rgba(0,0,0,0.08)] safe-bottom-nav" aria-label="التنقل السفلي">
-    <div class="grid grid-cols-6 h-15 px-1">
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[#C8A25A]/25 bg-[var(--surface)] shadow-[0_-6px_24px_rgba(0,0,0,0.08)] safe-bottom-nav" aria-label="التنقل السفلي">
+    <div class="grid grid-cols-6 min-h-[58px] px-1">
       <button type="button" data-nav="home" class="mobile-nav-btn group flex flex-col items-center justify-center gap-0.5 py-1 rounded-2xl text-[10px] font-bold transition active:scale-95">
         <span class="w-9 h-7 rounded-full flex items-center justify-center transition group-[.active]:bg-[#5B1A2A]/12 dark:group-[.active]:bg-[#D9B56C]/20">
           <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="currentColor">
