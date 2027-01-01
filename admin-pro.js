@@ -618,6 +618,12 @@
     return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
   }
 
+  window.__iaOpenSiteConfig = openSiteConfigModal;
+  window.__iaOpenMaint = openMaintenanceModal;
+  window.__iaRunSelfHeal = runSiteSelfHeal;
+  window.__iaOpenSecLog = openSecurityLogModal;
+  window.__iaDownloadBackup = downloadFullBackup;
+
   async function openSiteConfigModal() {
     var ok = await requireMasterPassword('الدخول لتحكم المالك في ميزات وإعدادات الموقع');
     if (!ok) return;
@@ -627,15 +633,24 @@
       modal = document.createElement('div');
       modal.id = 'iaSiteConfigModal';
       modal.className = 'ia-sec-overlay';
+      modal.style.padding = '0';
       modal.innerHTML = [
-        '<div class="ia-sec-box" style="max-width:620px;max-height:90vh;overflow-y:auto;">',
-          '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">',
+        '<div class="ia-sec-box" style="width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;padding:0;overflow-y:auto;background:#FAF6F1;">',
+          '<div style="position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:linear-gradient(135deg,#2A0B14,#5B1A2A);color:#FFFBF4;border-bottom:1px solid rgba(217,181,108,0.45);">',
             '<div>',
-              '<div style="font-size:16px;font-weight:900;color:#5B1A2A;">⚙️ تحكم المالك في ميزات وإعدادات الموقع</div>',
-              '<div style="font-size:11.5px;color:#7A665F;">كل تغيير هنا بيتطبق لايف على المنصة فوراً من غير تعديل كود</div>',
+              '<div style="font-size:16px;font-weight:900;">مساحة تحكم المالك الكاملة</div>',
+              '<div style="font-size:11px;color:#E7CFA2;">الحاجات اللي المالك بس بيتحكم فيها — بتتطبق لايف على المنصة</div>',
             '</div>',
-            '<button type="button" id="iaCfgCloseX" style="width:32px;height:32px;border-radius:10px;border:1px solid #E2D4C6;background:#FAF3EA;color:#5B1A2A;font-weight:800;cursor:pointer;">✕</button>',
+            '<button type="button" id="iaCfgCloseX" style="padding:7px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.12);color:#FFFBF4;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap;">إغلاق</button>',
           '</div>',
+          '<div style="max-width:760px;margin:0 auto;padding:14px 14px 40px;">',
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px;margin-bottom:12px;">',
+              '<button type="button" onclick="window.__iaOpenSuperAdmin && window.__iaOpenSuperAdmin()" style="padding:9px 8px;border-radius:12px;border:1px solid #C8A25A;background:#5B1A2A;color:#FAF6F1;font-size:11px;font-weight:800;cursor:pointer;">المظهر والترتيب</button>',
+              '<button type="button" onclick="window.__iaOpenMaint && window.__iaOpenMaint()" style="padding:9px 8px;border-radius:12px;border:1px solid #DECFC2;background:#FFFDFB;color:#5B1A2A;font-size:11px;font-weight:800;cursor:pointer;">وضع الصيانة</button>',
+              '<button type="button" onclick="window.__iaRunSelfHeal && window.__iaRunSelfHeal()" style="padding:9px 8px;border-radius:12px;border:1px solid #DECFC2;background:#FFFDFB;color:#5B1A2A;font-size:11px;font-weight:800;cursor:pointer;">فحص وتحديث</button>',
+              '<button type="button" onclick="window.__iaDownloadBackup && window.__iaDownloadBackup()" style="padding:9px 8px;border-radius:12px;border:1px solid #DECFC2;background:#FFFDFB;color:#5B1A2A;font-size:11px;font-weight:800;cursor:pointer;">نسخة احتياطية</button>',
+              '<button type="button" onclick="window.__iaOpenSecLog && window.__iaOpenSecLog()" style="padding:9px 8px;border-radius:12px;border:1px solid #DECFC2;background:#FFFDFB;color:#5B1A2A;font-size:11px;font-weight:800;cursor:pointer;">سجل الأمان</button>',
+            '</div>',
 
           '<div style="background:#FAF3EA;border:1px solid #E2D4C6;border-radius:16px;padding:12px 14px;margin-bottom:12px;">',
             '<div style="font-size:12.5px;font-weight:900;color:#5B1A2A;margin-bottom:8px;">1) تشغيل أو إيقاف الميزات لايف</div>',
@@ -682,7 +697,8 @@
 
           '<div style="display:flex;gap:8px;justify-content:flex-end;">',
             '<button type="button" id="iaCfgCancelBtn" class="ia-pro-btn soft">إلغاء</button>',
-            '<button type="button" id="iaCfgSaveAllBtn" class="ia-pro-btn gold">💾 حفظ وتطبيق لايف</button>',
+            '<button type="button" id="iaCfgSaveAllBtn" class="ia-pro-btn gold">حفظ وتطبيق لايف</button>',
+          '</div>',
           '</div>',
         '</div>'
       ].join('');
