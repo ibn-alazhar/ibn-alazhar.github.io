@@ -513,6 +513,25 @@
     }
   </style>
 
+
+  <style id="iaScrollFixV53">
+    html, body {
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: auto;
+    }
+    #studentGate {
+      -webkit-overflow-scrolling: touch !important;
+      overscroll-behavior-y: contain !important;
+      touch-action: pan-y !important;
+    }
+    #iaSplash.ia-splash-hide {
+      pointer-events: none !important;
+      display: none !important;
+    }
+  </style>
+
 </head>
 <body class="min-h-screen antialiased pb-24 md:pb-10">
 
@@ -5427,5 +5446,43 @@ ${location.origin}`;
     })();
   </script>
   <script src="features-v48.js" defer></script>
+
+  <script id="iaScrollWatchdogV53">
+    (function(){
+      function hasBlockingModal(){
+        var sg = document.getElementById('studentGate');
+        if (sg && !sg.classList.contains('hidden') && sg.offsetParent !== null) return true;
+        var sp = document.getElementById('iaSplash');
+        if (sp && !sp.classList.contains('ia-splash-hide') && getComputedStyle(sp).display !== 'none') return true;
+        var openModals = document.querySelectorAll('.modal-open, .p36-modal.open, #salawatModal.flex, [id$="Modal"].flex');
+        for (var i = 0; i < openModals.length; i++) {
+          var el = openModals[i];
+          if (el && !el.classList.contains('hidden') && el.style.display !== 'none') return true;
+        }
+        return false;
+      }
+      function unlockIfStuck(){
+        try {
+          if (!hasBlockingModal()) {
+            document.body.classList.remove('overflow-hidden');
+            document.documentElement.classList.remove('overflow-hidden');
+            document.body.style.overflow = '';
+            document.body.style.overflowY = 'auto';
+            document.documentElement.style.overflowY = 'auto';
+          }
+        } catch(e){}
+      }
+      /* Force splash removal fallback in case timer was delayed */
+      setTimeout(function(){
+        var sp = document.getElementById('iaSplash');
+        if (sp && sp.parentNode) sp.parentNode.removeChild(sp);
+        unlockIfStuck();
+      }, 2200);
+      setInterval(unlockIfStuck, 1200);
+      document.addEventListener('click', function(){ setTimeout(unlockIfStuck, 200); }, true);
+      window.addEventListener('popstate', function(){ setTimeout(unlockIfStuck, 150); });
+    })();
+  </script>
+
 </body>
 </html>
