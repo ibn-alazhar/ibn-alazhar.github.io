@@ -1,8 +1,9 @@
 /* ابن الأزهر — Service Worker (v45: Zero-Downtime + Instant Assets) */
-const CACHE_NAME = 'sarh-alarabiya-v75';
+const CACHE_NAME = 'sarh-alarabiya-v76';
 const STATIC_ASSETS = [
   './',
   './index.html',
+  './supabase-bridge.js',
   './resilience.js',
   './features-v48.js',
   './site-config.js',
@@ -44,7 +45,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
 
   /* Never cache live cloud API requests in SW (handled by resilience.js) */
-  if (url.hostname.includes('restful-api.dev')) return;
+  if (url.hostname.includes('restful-api.dev') || url.hostname.includes('supabase.co')) return;
 
   /* Same-origin HTML: Network-First with Cache fallback */
   if (url.origin === self.location.origin && (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('.js') || url.pathname === '/')) {
