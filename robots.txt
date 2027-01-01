@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Sitemap: https://14888521f8d04c76.flypod.page/sitemap.xml
