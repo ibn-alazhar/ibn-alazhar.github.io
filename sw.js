@@ -1,5 +1,5 @@
 /* ابن الأزهر — Service Worker (v45: Zero-Downtime + Instant Assets) */
-const CACHE_NAME = 'sarh-alarabiya-v66';
+const CACHE_NAME = 'sarh-alarabiya-v67';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,9 @@ const STATIC_ASSETS = [
   './features-v48.js',
   './site-config.js',
   './focus-lock.js',
+  './admin-pro.js',
+  './admin-dashboard.js',
+  './admin-studio.js',
   './campus-hub.js',
   './platform-v36.js',
   './manifest.json',
@@ -42,7 +45,7 @@ self.addEventListener('fetch', (event) => {
   if (url.hostname.includes('restful-api.dev')) return;
 
   /* Same-origin HTML: Network-First with Cache fallback */
-  if (url.origin === self.location.origin && (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === '/')) {
+  if (url.origin === self.location.origin && (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('.js') || url.pathname === '/')) {
     event.respondWith(
       fetch(req)
         .then((res) => {
