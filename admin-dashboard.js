@@ -3,7 +3,7 @@
   'use strict';
 
   var MAIN_API = 'https://api.restful-api.dev/objects/ff808181a2289a8e01a2ca55602e727c';
-  var VERSION = 'v62';
+  var VERSION = 'v63';
 
   var SVG = {
     book: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
@@ -68,6 +68,12 @@
       '.ia-sa-tab { white-space: nowrap; min-height: 36px; padding: 6px 12px; border-radius: 10px; border: 1px solid #E5D7CC; background: #F7F1EB; color: #5B1A2A; font-size: 11.5px; font-weight: 800; cursor: pointer; }',
       '.ia-sa-tab.active { background: #5B1A2A; color: #FAF6F1; border-color: #5B1A2A; }',
       '.ia-sa-card { background: #FAF5F0; border: 1px solid #E7D8CC; border-radius: 14px; padding: 12px; margin-bottom: 10px; }',
+      '.ia-topnav { position: sticky; top: 70px; z-index: 25; background: rgba(250,246,241,0.96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid #E6D8CC; padding: 8px 12px; }',
+      '.ia-topnav-inner { max-width: 1024px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }',
+      '.ia-top-pill { min-height: 38px; padding: 6px 6px; border-radius: 12px; border: 1px solid #E5D6C9; background: #FFFDFB; color: #5B1A2A; font-size: 11px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; transition: all .15s ease; white-space: nowrap; }',
+      '.ia-top-pill.active { background: #5B1A2A; color: #FAF6F1; border-color: #5B1A2A; box-shadow: 0 3px 10px rgba(91,26,42,.22); }',
+      '.ia-top-pill svg { flex-shrink: 0; }',
+      '.ia-sec-hidden { display: none !important; }',
       '.ia-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; }'
     ].join('\n');
     document.head.appendChild(st);
@@ -306,6 +312,108 @@
         if (target) target.click();
       });
     });
+  }
+
+
+  /* ── 4B. Sticky Top Section Bar (Splits Admin Cleanly From The Top!) ── */
+  function injectTopSectionBar() {
+    var header = document.querySelector('#adminApp > header');
+    var main = document.querySelector('#adminApp > main');
+    if (!header || !main || document.getElementById('iaTopNavBar')) return;
+
+    var bar = document.createElement('nav');
+    bar.id = 'iaTopNavBar';
+    bar.className = 'ia-topnav';
+    bar.setAttribute('aria-label', 'أقسام الإدارة');
+    bar.innerHTML = [
+      '<div class="ia-topnav-inner">',
+        '<button type="button" class="ia-top-pill active" data-top-sec="content">' + SVG.book + '<span>المحتوى</span></button>',
+        '<button type="button" class="ia-top-pill" data-top-sec="students">' + SVG.users + '<span>الطلاب</span></button>',
+        '<button type="button" class="ia-top-pill" data-top-sec="owner">' + SVG.shield + '<span>الأمان</span></button>',
+        '<button type="button" class="ia-top-pill" data-top-sec="overview">' + SVG.sliders + '<span>نظرة عامة</span></button>',
+      '</div>'
+    ].join('');
+    header.parentNode.insertBefore(bar, header.nextSibling);
+
+    /* Identify the 3 section cards container */
+    var cardsGrid = document.querySelector('[data-atab="lectures"]')?.closest('.md\\:grid-cols-3');
+    var cardContent = cardsGrid ? cardsGrid.children[0] : null;
+    var cardStudents = cardsGrid ? cardsGrid.children[1] : null;
+    var cardSecurity = cardsGrid ? cardsGrid.children[2] : null;
+    var kpiRow1 = document.getElementById('kpiLectures')?.closest('.grid');
+    var kpiRow2 = document.getElementById('iaExtraKpis');
+    var searchWrap = document.getElementById('iaAdminSearchWrap');
+    var sensitiveWrap = document.getElementById('iaSensitiveToggleWrap');
+    var sensitiveBody = document.getElementById('iaSensitiveBody');
+
+    function showSection(sec) {
+      bar.querySelectorAll('.ia-top-pill').forEach(function (b) {
+        b.classList.toggle('active', b.dataset.topSec === sec);
+      });
+
+      var isOverview = (sec === 'overview');
+      var isContent = (sec === 'content');
+      var isStudents = (sec === 'students');
+      var isOwner = (sec === 'owner');
+
+      if (kpiRow1) kpiRow1.classList.toggle('ia-sec-hidden', !isOverview);
+      if (kpiRow2) kpiRow2.classList.toggle('ia-sec-hidden', !isOverview);
+      if (searchWrap) searchWrap.classList.toggle('ia-sec-hidden', !(isOverview || isContent || isStudents || isOwner));
+
+      if (cardsGrid) cardsGrid.classList.toggle('ia-sec-hidden', isOverview);
+      if (cardContent) cardContent.classList.toggle('ia-sec-hidden', !isContent);
+      if (cardStudents) cardStudents.classList.toggle('ia-sec-hidden', !isStudents);
+      if (cardSecurity) cardSecurity.classList.toggle('ia-sec-hidden', !isOwner);
+
+      if (sensitiveWrap) {
+        sensitiveWrap.classList.toggle('ia-sec-hidden', !isOwner);
+        if (isOwner && sensitiveBody) sensitiveBody.classList.add('open');
+      }
+
+      /* Auto-focus first tab of chosen section */
+      if (isContent) {
+        var btn = document.querySelector('[data-atab="lectures"]');
+        if (btn) btn.click();
+      } else if (isStudents) {
+        var btnS = document.querySelector('[data-atab="students"]');
+        if (btnS) btnS.click();
+      } else if (isOwner) {
+        var btnSec = document.querySelector('[data-atab="security"]');
+        if (btnSec) btnSec.click();
+      }
+
+      /* Hide active panel on overview so overview stays ultra-clean */
+      ['lectures','announce','quiz','students','messages','chats','security','pdfstore'].forEach(function (k) {
+        var p = document.getElementById('apanel-' + k);
+        if (!p) return;
+        if (isOverview) p.classList.add('hidden');
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    bar.querySelectorAll('.ia-top-pill').forEach(function (b) {
+      b.addEventListener('click', function () {
+        showSection(b.dataset.topSec);
+      });
+    });
+
+    /* When KPI card on overview is clicked, jump to matching top section automatically */
+    document.querySelectorAll('[data-jump-tab]').forEach(function (jb) {
+      jb.addEventListener('click', function () {
+        var t = jb.dataset.jumpTab;
+        if (['students','messages','chats'].indexOf(t) !== -1) showSection('students');
+        else if (['security'].indexOf(t) !== -1) showSection('owner');
+        else showSection('content');
+        setTimeout(function () {
+          var target = document.querySelector('[data-atab="' + t + '"]');
+          if (target) target.click();
+        }, 20);
+      });
+    });
+
+    /* Default start on Content section (clean & focused!) */
+    showSection('content');
   }
 
   /* ── 5. Super Admin Control Center (Theme / Reorder / Snapshots / Sub-Admins / Roadmap) ── */
@@ -635,6 +743,7 @@
     injectExtraKpis();
     injectQuickSearch();
     injectCollapsibleOwnerPanel();
+    injectTopSectionBar();
   }
 
   if (document.readyState === 'loading') {
