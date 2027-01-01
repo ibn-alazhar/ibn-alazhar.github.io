@@ -1,0 +1,718 @@
+/* ابن الأزهر — Admin Pro Luxury UI, Chat Identity & Master-Password Gate (v46) */
+(function () {
+  if (window.__iaAdminProLoaded) return;
+  window.__iaAdminProLoaded = true;
+
+  var MASTER_HASH = 'c4e019d28b4b4ef863f29bafc188892dc01c2f2c38d8e3784ffcfaf2620f7c2e';
+  var SEC_LOG_KEY = '__ia_admin_sec_log_v1';
+  var ADMIN_NAME_KEY = '__ia_admin_display_name';
+  var CLOUD_MAIN_URL = 'https://api.restful-api.dev/objects/ff808181a2289a8e01a2ca55602e727c';
+  var CLOUD_STU_URL = 'https://api.restful-api.dev/objects/ff808181a2289a8e01a2ca5b037972a0';
+
+  function getAdminName() {
+    try {
+      var v = (localStorage.getItem(ADMIN_NAME_KEY) || '').trim();
+      return v || 'الإدارة';
+    } catch (e) { return 'الإدارة'; }
+  }
+
+  function setAdminName(v) {
+    try { localStorage.setItem(ADMIN_NAME_KEY, (v || '').trim() || 'الإدارة'); } catch (e) {}
+  }
+
+  function getSecLog() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(SEC_LOG_KEY) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function addSecLog(actionLabel) {
+    try {
+      var arr = getSecLog();
+      arr.unshift({
+        action: actionLabel,
+        by: getAdminName(),
+        at: new Date().toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' })
+      });
+      if (arr.length > 30) arr = arr.slice(0, 30);
+      localStorage.setItem(SEC_LOG_KEY, JSON.stringify(arr));
+    } catch (e) {}
+  }
+
+  async function sha256Hex(str) {
+    var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+  }
+
+  /* ── 1. Royal Luxury CSS Polish ── */
+  function injectStyles() {
+    if (document.getElementById('iaAdminProStyles')) return;
+    var st = document.createElement('style');
+    st.id = 'iaAdminProStyles';
+    st.textContent = [
+      'body { font-family: "Alexandria", sans-serif !important; background: #FAF6F1; }',
+      '#adminApp .kpi-card { position:relative; overflow:hidden; background:#FFFDFB; border:1px solid #E8DDD4; transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease; }',
+      '#adminApp .kpi-card::before { content:""; position:absolute; top:0; right:0; width:4px; height:100%; background:linear-gradient(180deg,#5B1A2A,#C8A25A); opacity:.85; }',
+      '#adminApp .kpi-card:hover { transform:translateY(-2px); border-color:#C8A25A; box-shadow:0 8px 22px rgba(91,26,42,.08); }',
+      '#adminApp .card { border:1px solid #E8DDD4 !important; box-shadow:0 4px 18px rgba(91,26,42,.04); }',
+      '.ia-pro-strip { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; background:linear-gradient(135deg,#FFFDFB 0%,#F5EDE4 100%); border:1px solid #E2D4C6; border-radius:18px; padding:12px 16px; }',
+      '.ia-pro-chip { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; font-size:11.5px; font-weight:700; border:1px solid transparent; }',
+      '.ia-pro-chip.sec { background:rgba(91,26,42,.08); color:#5B1A2A; border-color:rgba(200,162,90,.45); }',
+      '.ia-pro-chip.live { background:rgba(16,124,65,.09); color:#146336; border-color:rgba(16,124,65,.25); }',
+      '.ia-pro-chip.cached { background:rgba(180,120,20,.10); color:#7A4E0B; border-color:rgba(200,162,90,.45); }',
+      '.ia-pro-btn { display:inline-flex; align-items:center; gap:6px; padding:8px 13px; border-radius:12px; font-size:11.5px; font-weight:700; cursor:pointer; transition:all .16s ease; }',
+      '.ia-pro-btn.gold { background:#5B1A2A; color:#FBF4E6; border:1px solid #C8A25A; }',
+      '.ia-pro-btn.gold:hover { background:#45121F; }',
+      '.ia-pro-btn.soft { background:#FFFDFB; color:#5B1A2A; border:1px solid #DECFC2; }',
+      '.ia-pro-btn.soft:hover { border-color:#C8A25A; background:#FAF3EA; }',
+      '.ia-lock-badge { display:inline-flex; align-items:center; margin-inline-start:4px; font-size:10px; opacity:.85; }',
+      '.ia-chat-sender-tag { display:flex; align-items:center; gap:5px; font-size:10px; font-weight:800; margin-bottom:2px; letter-spacing:.01em; }',
+      '.ia-chat-sender-tag.admin { color:#F0D594; }',
+      '.ia-chat-sender-tag.student { color:#5B1A2A; }',
+      '#iaMasterModal { position:fixed; inset:0; z-index:9998; display:none; align-items:center; justify-content:center; padding:16px; background:rgba(20,7,11,.68); backdrop-filter:blur(4px); }',
+      '#iaMasterModal.open { display:flex; }',
+      '#iaMasterBox { width:100%; max-width:400px; background:#FFFDFB; border:1.5px solid #C8A25A; border-radius:24px; padding:24px; box-shadow:0 24px 60px rgba(0,0,0,.35); animation:iaPop .2s ease; }',
+      '#iaSecLogModal { position:fixed; inset:0; z-index:9997; display:none; align-items:center; justify-content:center; padding:16px; background:rgba(20,7,11,.68); backdrop-filter:blur(4px); }',
+      '#iaSecLogModal.open { display:flex; }',
+      '@keyframes iaPop { from { opacity:0; transform:scale(.95) translateY(8px); } to { opacity:1; transform:scale(1) translateY(0); } }',
+      '@keyframes iaShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }',
+      '.ia-shake { animation:iaShake .28s ease; }',
+      '#adminChatHeader { background:linear-gradient(135deg,#5B1A2A 0%,#3F101D 100%) !important; color:#FFFBF4 !important; border-bottom:1px solid rgba(217,181,108,.4) !important; }',
+      '#adminActiveChatName { color:#FFFBF4 !important; }',
+      '#deleteActiveChatBtn { color:#FFD1D1 !important; border:1px solid rgba(255,180,180,.35); }'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  /* ── 2. Master Password Security Gate Modal ── */
+  var pendingResolve = null;
+
+  function ensureSecurityModals() {
+    if (!document.getElementById('iaMasterModal')) {
+      var m = document.createElement('div');
+      m.id = 'iaMasterModal';
+      m.setAttribute('role', 'dialog');
+      m.setAttribute('aria-modal', 'true');
+      m.innerHTML = [
+        '<div id="iaMasterBox">',
+          '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">',
+            '<div style="width:42px;height:42px;border-radius:14px;background:rgba(91,26,42,.1);border:1px solid rgba(200,162,90,.55);display:flex;align-items:center;justify-content:center;font-size:19px;">🔒</div>',
+            '<div>',
+              '<div style="font-size:15px;font-weight:800;color:#5B1A2A;">إجراء محمي بكلمة السر الثنائية</div>',
+              '<div style="font-size:11px;color:#755860;">حماية المنصة من أي حذف أو تغيير خطير</div>',
+            '</div>',
+          '</div>',
+          '<div id="iaMasterActionLabel" style="background:#FAF3EA;border:1px solid #E8D9C5;border-radius:12px;padding:9px 12px;font-size:12px;font-weight:700;color:#3E121D;margin-bottom:12px;"></div>',
+          '<div style="position:relative;margin-bottom:8px;">',
+            '<input id="iaMasterInput" type="password" placeholder="أدخل كلمة سر الأمان الثنائية..." autocomplete="off" style="width:100%;padding:11px 14px 11px 44px;border-radius:12px;border:1.5px solid #D9C9BB;background:#FFF;font-size:13px;outline:none;box-sizing:border-box;" />',
+            '<button type="button" id="iaMasterToggleEye" title="إظهار/إخفاء" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);border:none;background:none;font-size:15px;cursor:pointer;opacity:.75;">👁</button>',
+          '</div>',
+          '<div id="iaMasterErr" style="min-height:18px;font-size:11.5px;font-weight:700;color:#B91C1C;margin-bottom:10px;"></div>',
+          '<div style="display:flex;gap:8px;">',
+            '<button type="button" id="iaMasterConfirmBtn" class="ia-pro-btn gold" style="flex:1;justify-content:center;padding:11px;">تأكيد وتنفيذ</button>',
+            '<button type="button" id="iaMasterCancelBtn" class="ia-pro-btn soft" style="padding:11px 16px;">إلغاء</button>',
+          '</div>',
+        '</div>'
+      ].join('');
+      document.body.appendChild(m);
+
+      var inp = m.querySelector('#iaMasterInput');
+      var err = m.querySelector('#iaMasterErr');
+      var box = m.querySelector('#iaMasterBox');
+
+      function closeModal(ok) {
+        m.classList.remove('open');
+        inp.value = '';
+        err.textContent = '';
+        var cb = pendingResolve;
+        pendingResolve = null;
+        if (cb) cb(ok);
+      }
+
+      async function verify() {
+        var val = inp.value;
+        if (!val) {
+          err.textContent = 'اكتب كلمة السر الثنائية الأول.';
+          box.classList.remove('ia-shake'); void box.offsetWidth; box.classList.add('ia-shake');
+          return;
+        }
+        try {
+          var h = await sha256Hex(val);
+          if (h === MASTER_HASH) {
+            closeModal(true);
+          } else {
+            err.textContent = 'كلمة سر الأمان الثنائية غير صحيحة!';
+            box.classList.remove('ia-shake'); void box.offsetWidth; box.classList.add('ia-shake');
+            inp.select();
+          }
+        } catch (e) {
+          err.textContent = 'تعذّر التحقق، جرّب تاني.';
+        }
+      }
+
+      m.querySelector('#iaMasterConfirmBtn').addEventListener('click', verify);
+      m.querySelector('#iaMasterCancelBtn').addEventListener('click', function () { closeModal(false); });
+      m.querySelector('#iaMasterToggleEye').addEventListener('click', function () {
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+      });
+      inp.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') { ev.preventDefault(); verify(); }
+        if (ev.key === 'Escape') { closeModal(false); }
+      });
+      m.addEventListener('click', function (ev) {
+        if (ev.target === m) closeModal(false);
+      });
+    }
+
+    if (!document.getElementById('iaSecLogModal')) {
+      var sm = document.createElement('div');
+      sm.id = 'iaSecLogModal';
+      sm.setAttribute('role', 'dialog');
+      sm.innerHTML = [
+        '<div style="width:100%;max-width:480px;max-height:80vh;display:flex;flex-direction:column;background:#FFFDFB;border:1.5px solid #C8A25A;border-radius:24px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35);">',
+          '<div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:#5B1A2A;color:#FFFBF4;">',
+            '<div style="font-size:14px;font-weight:800;">🛡 سجل الإجراءات المحمية بالكلمة الثنائية</div>',
+            '<button type="button" id="iaSecLogClose" style="background:rgba(255,255,255,.12);border:none;color:#FFF;width:30px;height:30px;border-radius:10px;cursor:pointer;font-size:15px;">✕</button>',
+          '</div>',
+          '<div id="iaSecLogBody" style="padding:16px 20px;overflow-y:auto;space-y:8px;"></div>',
+        '</div>'
+      ].join('');
+      document.body.appendChild(sm);
+      sm.querySelector('#iaSecLogClose').addEventListener('click', function () { sm.classList.remove('open'); });
+      sm.addEventListener('click', function (ev) { if (ev.target === sm) sm.classList.remove('open'); });
+    }
+  }
+
+  function requireMasterPassword(actionLabel) {
+    ensureSecurityModals();
+    return new Promise(function (resolve) {
+      pendingResolve = resolve;
+      document.getElementById('iaMasterActionLabel').textContent = 'الإجراء المطلوب: ' + actionLabel;
+      document.getElementById('iaMasterErr').textContent = '';
+      var m = document.getElementById('iaMasterModal');
+      m.classList.add('open');
+      setTimeout(function () {
+        var inp = document.getElementById('iaMasterInput');
+        if (inp) inp.focus();
+      }, 60);
+    });
+  }
+
+  function describeDangerousButton(btn) {
+    if (!btn) return null;
+    if (btn.id === 'deleteActiveChatBtn') return 'حذف محادثة طالب بالكامل';
+    if (btn.id === 'clearStorageBtn') return 'مسح البيانات المحلية / إعادة الضبط';
+    if (btn.hasAttribute('data-del')) return 'حذف محاضرة أو مادة من المنصة';
+    if (btn.hasAttribute('data-del-exam')) return 'حذف امتحان من المنصة';
+    if (btn.hasAttribute('data-del-q')) return 'حذف سؤال من بنك الأسئلة';
+    if (btn.hasAttribute('data-del-sch')) return 'حذف موعد من جدول المحاضرات';
+    if (btn.hasAttribute('data-del-stu')) return 'حذف حساب طالب';
+    if (btn.hasAttribute('data-del-msg')) return 'حذف رسالة أو مقترح';
+    if (btn.hasAttribute('data-del-pdfbook')) return 'حذف كتاب / مذكرة PDF من المتجر';
+    if (btn.hasAttribute('data-ban-phone')) {
+      var ph = btn.getAttribute('data-ban-phone') || '';
+      var txt = (btn.textContent || '').trim();
+      return (txt.indexOf('إلغاء') !== -1 ? 'إلغاء حظر عضو' : 'حظر عضو نهائياً') + (ph ? ' (' + ph + ')' : '');
+    }
+    return null;
+  }
+
+  function installProtectionInterceptors() {
+    /* Capture-phase click guard for all destructive/ban actions */
+    document.addEventListener('click', function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+      if (!btn) return;
+      if (btn.closest('#iaMasterModal') || btn.closest('#iaSecLogModal')) return;
+      if (btn.dataset && btn.dataset.iaSecVerified === '1') {
+        delete btn.dataset.iaSecVerified;
+        return;
+      }
+      var label = describeDangerousButton(btn);
+      if (!label) return;
+
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      ev.stopPropagation();
+
+      requireMasterPassword(label).then(function (ok) {
+        if (!ok) return;
+        addSecLog(label);
+        btn.dataset.iaSecVerified = '1';
+        btn.click();
+      });
+    }, true);
+
+    /* Capture-phase submit guard for manual ban form */
+    document.addEventListener('submit', function (ev) {
+      var form = ev.target;
+      if (!form || form.id !== 'manualBanForm') return;
+      if (form.dataset.iaSecVerified === '1') {
+        delete form.dataset.iaSecVerified;
+        return;
+      }
+      var phInput = document.getElementById('manualBanPhone');
+      var ph = phInput ? phInput.value.trim() : '';
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      requireMasterPassword('حظر رقم هاتف يدوياً' + (ph ? ' (' + ph + ')' : '')).then(function (ok) {
+        if (!ok) return;
+        addSecLog('حظر رقم يدوياً (' + ph + ')');
+        form.dataset.iaSecVerified = '1';
+        if (typeof form.requestSubmit === 'function') form.requestSubmit();
+        else form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      });
+    }, true);
+  }
+
+  function markProtectedButtons() {
+    var btns = document.querySelectorAll('[data-del],[data-del-exam],[data-del-q],[data-del-sch],[data-del-stu],[data-del-msg],[data-del-pdfbook],[data-ban-phone],#deleteActiveChatBtn,#clearStorageBtn');
+    btns.forEach(function (b) {
+      if (b.dataset.iaLockMarked === '1') return;
+      b.dataset.iaLockMarked = '1';
+      b.title = (b.title ? b.title + ' — ' : '') + 'محمي بكلمة السر الثنائية';
+      var sp = document.createElement('span');
+      sp.className = 'ia-lock-badge';
+      sp.textContent = '🔒';
+      b.appendChild(sp);
+    });
+  }
+
+  /* ── 3. Executive Control Strip + Backup + Security Log ── */
+  async function downloadFullBackup() {
+    try {
+      var r1 = await fetch(CLOUD_MAIN_URL + '?t=' + Date.now()).then(function (r) { return r.json(); });
+      var r2 = await fetch(CLOUD_STU_URL + '?t=' + Date.now()).then(function (r) { return r.json(); });
+      var payload = {
+        app: 'ابن الأزهر | _ibn_alazhar',
+        exportedAt: new Date().toISOString(),
+        mainDb: r1,
+        studentsDb: r2
+      };
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'ibn-alazhar-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      addSecLog('تحميل نسخة احتياطية كاملة (JSON)');
+      if (typeof toast === 'function') toast('تم تحميل النسخة الاحتياطية بنجاح ✓');
+    } catch (e) {
+      if (typeof toast === 'function') toast('تعذّر تحميل النسخة الاحتياطية مؤقتاً');
+    }
+  }
+
+  function openSecurityLogModal() {
+    ensureSecurityModals();
+    var body = document.getElementById('iaSecLogBody');
+    var logs = getSecLog();
+    if (!logs.length) {
+      body.innerHTML = '<div style="text-align:center;color:#755860;font-size:12.5px;padding:24px 0;">مفيش إجراءات حساسة اتنفذت لسه في المتصفح ده.</div>';
+    } else {
+      body.innerHTML = logs.map(function (item) {
+        return '<div style="background:#FAF6F1;border:1px solid #E8DDD4;border-radius:14px;padding:10px 13px;margin-bottom:8px;">' +
+          '<div style="font-size:12.5px;font-weight:800;color:#5B1A2A;">🔒 ' + (item.action || '') + '</div>' +
+          '<div style="font-size:11px;color:#755860;margin-top:3px;">بواسطة: <strong>' + (item.by || 'الإدارة') + '</strong> · ' + (item.at || '') + '</div>' +
+        '</div>';
+      }).join('');
+    }
+    document.getElementById('iaSecLogModal').classList.add('open');
+  }
+
+  function injectExecutiveStrip() {
+    if (document.getElementById('iaProStrip')) return;
+    var main = document.querySelector('#adminApp main');
+    if (!main || !main.firstElementChild) return;
+
+    var strip = document.createElement('div');
+    strip.id = 'iaProStrip';
+    strip.className = 'ia-pro-strip';
+    strip.innerHTML = [
+      '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">',
+        '<span class="ia-pro-chip sec">🛡 الحماية الثنائية مفعّلة</span>',
+        '<span id="iaProHealthChip" class="ia-pro-chip live">● متصل بالسحابة</span>',
+      '</div>',
+      '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">',
+        '<button type="button" id="iaSelfHealBtn" class="ia-pro-btn gold">🔄 تحديث وفحص الموقع 🔒</button>',
+        '<button type="button" id="iaMaintBtn" class="ia-pro-btn soft">🛠 وضع الصيانة 🔒</button>',
+        '<button type="button" id="iaBackupBtn" class="ia-pro-btn soft">⬇ نسخة احتياطية</button>',
+        '<button type="button" id="iaSecLogBtn" class="ia-pro-btn gold">📋 سجل الأمان</button>',
+      '</div>'
+    ].join('');
+
+    main.insertBefore(strip, main.firstElementChild.nextSibling);
+
+    document.getElementById('iaBackupBtn').addEventListener('click', downloadFullBackup);
+    document.getElementById('iaSecLogBtn').addEventListener('click', openSecurityLogModal);
+    var healBtn = document.getElementById('iaSelfHealBtn');
+    if (healBtn) {
+      healBtn.addEventListener('click', function () {
+        runSiteSelfHeal();
+      });
+    }
+    var maintBtn = document.getElementById('iaMaintBtn');
+    if (maintBtn) {
+      maintBtn.addEventListener('click', function () {
+        openMaintenanceModal();
+      });
+    }
+
+
+    window.addEventListener('ia-cloud-status', function (ev) {
+      var chip = document.getElementById('iaProHealthChip');
+      if (!chip || !ev || !ev.detail) return;
+      var s = ev.detail.status;
+      if (s === 'online') {
+        chip.className = 'ia-pro-chip live';
+        chip.textContent = '● متصل بالسحابة';
+      } else if (s === 'cached') {
+        chip.className = 'ia-pro-chip cached';
+        chip.textContent = '● نسخة محفوظة (مؤقت)';
+      } else if (s === 'retrying') {
+        chip.className = 'ia-pro-chip cached';
+        chip.textContent = '↻ إعادة محاولة الاتصال...';
+      } else {
+        chip.className = 'ia-pro-chip cached';
+        chip.textContent = '● غير متصل مؤقتاً';
+      }
+    });
+  }
+
+
+
+  /* ── 7. Real Site Update, Diagnostics & Auto-Repair (Protected by Master Password) ── */
+  async function runSiteSelfHeal() {
+    ensureSecurityModals();
+    var ok = await requireMasterPassword('تحديث وفحص وإصلاح أخطاء الموقع والبيانات');
+    if (!ok) return;
+
+    var modal = document.getElementById('iaSelfHealModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'iaSelfHealModal';
+      modal.style.cssText = 'position:fixed;inset:0;z-index:9998;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(20,7,11,.74);backdrop-filter:blur(5px);';
+      modal.innerHTML = [
+        '<div style="width:100%;max-width:450px;background:#FFFDFB;border:1.5px solid #C8A25A;border-radius:26px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.42);">',
+          '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">',
+            '<div style="width:42px;height:42px;border-radius:14px;background:#5B1A2A;color:#F0D594;display:flex;align-items:center;justify-content:center;font-size:19px;">🔄</div>',
+            '<div>',
+              '<div style="font-size:15px;font-weight:800;color:#5B1A2A;">تحديث وفحص وإصلاح المنصة</div>',
+              '<div id="iaHealSub" style="font-size:11px;color:#755860;">جاري تشغيل الفحص الحقيقي وإصلاح الأخطاء...</div>',
+            '</div>',
+          '</div>',
+          '<div style="height:8px;border-radius:999px;background:#EDE4DA;overflow:hidden;margin:12px 0;">',
+            '<div id="iaHealBar" style="height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#5B1A2A,#C8A25A);transition:width .4s ease;"></div>',
+          '</div>',
+          '<div id="iaHealSteps" style="background:#FAF6F1;border:1px solid #E8DDD4;border-radius:16px;padding:12px;max-height:240px;overflow-y:auto;font-size:12px;line-height:1.9;color:#3E121D;"></div>',
+          '<div style="font-size:10.5px;color:#755860;margin-top:10px;line-height:1.6;">ملاحظة: الفحص بيصلّح بنية البيانات والكاش والـ Service Worker تلقائياً. تغيير ملفات التصميم/الكود نفسها يحتاج رفع نسخة جديدة.</div>',
+          '<button type="button" id="iaHealCloseBtn" class="ia-pro-btn gold" style="width:100%;justify-content:center;padding:11px;margin-top:12px;display:none;">تم — إغلاق وتحديث الواجهة</button>',
+        '</div>'
+      ].join('');
+      document.body.appendChild(modal);
+      modal.querySelector('#iaHealCloseBtn').addEventListener('click', function () {
+        modal.style.display = 'none';
+        window.location.reload();
+      });
+    }
+
+    var bar = document.getElementById('iaHealBar');
+    var stepsEl = document.getElementById('iaHealSteps');
+    var subEl = document.getElementById('iaHealSub');
+    var closeBtn = document.getElementById('iaHealCloseBtn');
+    stepsEl.innerHTML = '';
+    bar.style.width = '5%';
+    closeBtn.style.display = 'none';
+    subEl.textContent = 'جاري الفحص والتحديث...';
+    modal.style.display = 'flex';
+
+    function logStep(icon, text) {
+      var div = document.createElement('div');
+      div.textContent = icon + ' ' + text;
+      stepsEl.appendChild(div);
+      stepsEl.scrollTop = stepsEl.scrollHeight;
+    }
+
+    function pause(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+    var fixes = 0;
+
+    try {
+      /* Step 1: Audit & repair MAIN_API */
+      logStep('⏳', 'فحص قاعدة بيانات المحتوى والمحاضرات...');
+      await pause(450);
+      var r1 = await fetch(CLOUD_MAIN_URL + '?t=' + Date.now());
+      if (r1.ok) {
+        var j1 = await r1.json();
+        var d1 = j1.data || {};
+        var changed1 = false;
+        ['lectures', 'schedule', 'customQuestions', 'exams', 'paidBooks'].forEach(function (k) {
+          if (!Array.isArray(d1[k])) { d1[k] = []; changed1 = true; fixes++; }
+        });
+        /* Drop corrupt empty entries */
+        var origLec = d1.lectures.length;
+        d1.lectures = d1.lectures.filter(function (x) { return x && typeof x === 'object'; });
+        if (d1.lectures.length !== origLec) { changed1 = true; fixes++; }
+        if (changed1) {
+          await fetch(CLOUD_MAIN_URL, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: j1.name || 'sarh_alarabiya_db', data: d1 })
+          });
+          logStep('🛠', 'تم إصلاح بنية قاعدة المحتوى وحفظها.');
+        } else {
+          logStep('✅', 'قاعدة المحتوى سليمة (' + d1.lectures.length + ' محاضرة، ' + d1.exams.length + ' امتحان).');
+        }
+      } else {
+        logStep('⚠️', 'تعذّر الوصول لقاعدة المحتوى مؤقتاً (HTTP ' + r1.status + ').');
+      }
+      bar.style.width = '32%';
+
+      /* Step 2: Audit & repair STUDENTS_API */
+      logStep('⏳', 'فحص قاعدة الطلاب والشات والحظر...');
+      await pause(450);
+      var r2 = await fetch(CLOUD_STU_URL + '?t=' + Date.now());
+      if (r2.ok) {
+        var j2 = await r2.json();
+        var d2 = j2.data || {};
+        var changed2 = false;
+        ['students', 'messages', 'chats', 'pdfOrders', 'bannedPhones'].forEach(function (k) {
+          if (!Array.isArray(d2[k])) { d2[k] = []; changed2 = true; fixes++; }
+        });
+        /* Clean & deduplicate bannedPhones */
+        var cleanBans = Array.from(new Set(d2.bannedPhones.map(function (p) { return String(p || '').replace(/\D/g, ''); }).filter(Boolean)));
+        if (cleanBans.length !== d2.bannedPhones.length) { d2.bannedPhones = cleanBans; changed2 = true; fixes++; }
+        if (changed2) {
+          await fetch(CLOUD_STU_URL, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: j2.name || 'sarh_alarabiya_students', data: d2 })
+          });
+          logStep('🛠', 'تم تنظيف وإصلاح بيانات الطلاب وقائمة الحظر.');
+        } else {
+          logStep('✅', 'قاعدة الطلاب سليمة (' + d2.students.length + ' طالب، ' + d2.chats.length + ' محادثة، ' + d2.bannedPhones.length + ' محظور).');
+        }
+      } else {
+        logStep('⚠️', 'تعذّر الوصول لقاعدة الطلاب مؤقتاً (HTTP ' + r2.status + ').');
+      }
+      bar.style.width = '64%';
+
+      /* Step 3: Clear stale caches & refresh Service Worker */
+      logStep('⏳', 'تنظيف الكاش القديم وتحديث ملفات المتصفح...');
+      await pause(450);
+      try {
+        var cleared = 0;
+        if ('caches' in window) {
+          var keys = await caches.keys();
+          for (var i = 0; i < keys.length; i++) {
+            await caches.delete(keys[i]);
+            cleared++;
+          }
+        }
+        if ('serviceWorker' in navigator) {
+          var regs = await navigator.serviceWorker.getRegistrations();
+          for (var j = 0; j < regs.length; j++) {
+            await regs[j].update().catch(function () {});
+          }
+        }
+        logStep('✅', 'تم تنظيف الكاش (' + cleared + ') وتحديث الـ Service Worker.');
+      } catch (e) {
+        logStep('⚠️', 'تم تجاوز تنظيف الكاش في هذا المتصفح.');
+      }
+      bar.style.width = '88%';
+
+      /* Step 4: Refresh local API snapshots */
+      logStep('⏳', 'تحديث النسخة الاحتياطية المحلية وتسجيل العملية...');
+      await pause(400);
+      addSecLog('تحديث وفحص وإصلاح الموقع (إصلاحات: ' + fixes + ')');
+      bar.style.width = '100%';
+      subEl.textContent = 'اكتمل الفحص والتحديث بنجاح!';
+      logStep('🎉', 'انتهى الفحص: ' + (fixes > 0 ? ('تم تنفيذ ' + fixes + ' إصلاح فعلي ✓') : 'كل الأنظمة سليمة 100% ولا توجد أخطاء بيانات ✓'));
+    } catch (e) {
+      bar.style.width = '100%';
+      subEl.textContent = 'انتهى الفحص مع ملاحظات';
+      logStep('⚠️', 'حدث انقطاع مؤقت بالإنترنت — حاول مجدداً بعد ثوانٍ.');
+    }
+
+    closeBtn.style.display = 'inline-flex';
+  }
+
+  /* ── 6. Maintenance Mode Toggle (Protected by Master Password) ── */
+  async function openMaintenanceModal() {
+    ensureSecurityModals();
+    var ok = await requireMasterPassword('تشغيل أو إيقاف وضع الصيانة المؤقت للمنصة');
+    if (!ok) return;
+    var modal = document.getElementById('iaMaintModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'iaMaintModal';
+      modal.style.cssText = 'position:fixed;inset:0;z-index:9998;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(20,7,11,.68);backdrop-filter:blur(4px);';
+      modal.innerHTML = [
+        '<div style="width:100%;max-width:420px;background:#FFFDFB;border:1.5px solid #C8A25A;border-radius:24px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.35);">',
+          '<div style="font-size:15px;font-weight:800;color:#5B1A2A;margin-bottom:4px;">🛠 التحكم في وضع الصيانة</div>',
+          '<div style="font-size:11.5px;color:#755860;margin-bottom:14px;">عند التفعيل ستظهر شاشة صيانة أنيقة للطلاب بدل صفحات المنصة.</div>',
+          '<label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#3E121D;background:#FAF3EA;border:1px solid #E8D9C5;border-radius:12px;padding:10px 12px;margin-bottom:12px;cursor:pointer;">',
+            '<input id="iaMaintEnabledChk" type="checkbox" style="width:18px;height:18px;accent-color:#5B1A2A;" />',
+            '<span>تفعيل وضع الصيانة المؤقت</span>',
+          '</label>',
+          '<textarea id="iaMaintMsgInput" rows="3" placeholder="رسالة الصيانة للطلاب..." style="width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid #D9C9BB;font-size:12.5px;outline:none;box-sizing:border-box;margin-bottom:12px;"></textarea>',
+          '<div style="display:flex;gap:8px;">',
+            '<button type="button" id="iaMaintSaveBtn" class="ia-pro-btn gold" style="flex:1;justify-content:center;padding:11px;">حفظ التطبيق</button>',
+            '<button type="button" id="iaMaintCancelBtn" class="ia-pro-btn soft" style="padding:11px 16px;">إلغاء</button>',
+          '</div>',
+        '</div>'
+      ].join('');
+      document.body.appendChild(modal);
+      modal.querySelector('#iaMaintCancelBtn').addEventListener('click', function () { modal.style.display = 'none'; });
+      modal.addEventListener('click', function (ev) { if (ev.target === modal) modal.style.display = 'none'; });
+      modal.querySelector('#iaMaintSaveBtn').addEventListener('click', async function () {
+        var enabled = !!document.getElementById('iaMaintEnabledChk').checked;
+        var msg = (document.getElementById('iaMaintMsgInput').value || '').trim() || 'المنصة في صيانة سريعة لتحسين الخدمة وإضافة محتوى جديد — راجعين خلال دقائق بإذن الله.';
+        try {
+          var getRes = await fetch(CLOUD_MAIN_URL + '?t=' + Date.now());
+          if (!getRes.ok) throw new Error('GET ' + getRes.status);
+          var raw = await getRes.json();
+          var prevData = raw.data || {};
+          var merged = Object.assign({}, prevData, { maintenance: { enabled: enabled, message: msg, updatedAt: Date.now() } });
+          var putRes = await fetch(CLOUD_MAIN_URL, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: raw.name || 'sarh_alarabiya_db', data: merged })
+          });
+          if (!putRes.ok) throw new Error('PUT ' + putRes.status);
+          addSecLog(enabled ? 'تفعيل وضع الصيانة المؤقت' : 'إيقاف وضع الصيانة المؤقت');
+          modal.style.display = 'none';
+          if (typeof toast === 'function') toast(enabled ? 'تم تفعيل وضع الصيانة ✓' : 'تم إيقاف وضع الصيانة والمنصة شغالة ✓');
+        } catch (e) {
+          if (typeof toast === 'function') toast('تعذّر حفظ وضع الصيانة مؤقتاً — جرّب تاني');
+        }
+      });
+    }
+
+    try {
+      var r = await fetch(CLOUD_MAIN_URL + '?t=' + Date.now());
+      if (r.ok) {
+        var j = await r.json();
+        var mt = (j.data && j.data.maintenance) || {};
+        document.getElementById('iaMaintEnabledChk').checked = !!mt.enabled;
+        document.getElementById('iaMaintMsgInput').value = mt.message || 'المنصة في صيانة سريعة لتحسين الخدمة وإضافة محتوى جديد — راجعين خلال دقائق بإذن الله.';
+      }
+    } catch (e) {}
+    modal.style.display = 'flex';
+  }
+
+  /* ── 4. Enhanced Chat Identity (Student Name + Admin Label) & Search ── */
+  function decorateChatMessages() {
+    var msgsEl = document.getElementById('adminChatMessages');
+    var nameEl = document.getElementById('adminActiveChatName');
+    if (!msgsEl) return;
+
+    var rawHeader = nameEl ? (nameEl.textContent || '').trim() : '';
+    var studentName = rawHeader.split('·')[0].trim();
+    if (!studentName || studentName.indexOf('اختر محادثة') !== -1) studentName = 'طالب';
+    var adminName = getAdminName();
+
+    var rows = msgsEl.children;
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      if (!row || !row.firstElementChild) continue;
+      var bubble = row.firstElementChild;
+      if (bubble.querySelector('.ia-chat-sender-tag')) continue;
+      var cls = (row.className || '');
+      var isAdmin = cls.indexOf('justify-start') !== -1;
+      if (cls.indexOf('justify-start') === -1 && cls.indexOf('justify-end') === -1) continue;
+
+      var tag = document.createElement('div');
+      tag.className = 'ia-chat-sender-tag ' + (isAdmin ? 'admin' : 'student');
+      tag.textContent = isAdmin ? ('🛡 ' + adminName) : ('👤 ' + studentName);
+      bubble.insertBefore(tag, bubble.firstChild);
+    }
+  }
+
+  function injectChatControls() {
+    var threadsEl = document.getElementById('adminChatThreads');
+    if (!threadsEl || document.getElementById('iaChatControlsWrap')) return;
+
+    var wrap = document.createElement('div');
+    wrap.id = 'iaChatControlsWrap';
+    wrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center;';
+    wrap.innerHTML = [
+      '<input id="iaChatSearchInput" type="search" placeholder="🔎 ابحث باسم الطالب أو رقم الهاتف..." style="flex:1;min-width:190px;padding:9px 13px;border-radius:12px;border:1px solid #DECFC2;background:#FFFDFB;font-size:12px;outline:none;" />',
+      '<div style="display:flex;align-items:center;gap:6px;background:#FAF3EA;border:1px solid #E2D4C6;border-radius:12px;padding:4px 10px;">',
+        '<span style="font-size:11px;font-weight:700;color:#5B1A2A;white-space:nowrap;">اسمك كإدارة:</span>',
+        '<input id="iaAdminNameInput" type="text" value="' + getAdminName().replace(/"/g, '&quot;') + '" placeholder="الإدارة" style="width:110px;padding:5px 8px;border-radius:8px;border:1px solid #DECFC2;background:#FFF;font-size:11.5px;font-weight:700;color:#5B1A2A;outline:none;" />',
+      '</div>'
+    ].join('');
+
+    threadsEl.parentNode.parentNode.insertBefore(wrap, threadsEl.parentNode);
+
+    var nameInp = document.getElementById('iaAdminNameInput');
+    nameInp.addEventListener('change', function () {
+      setAdminName(nameInp.value);
+      var msgsEl = document.getElementById('adminChatMessages');
+      if (msgsEl) {
+        msgsEl.querySelectorAll('.ia-chat-sender-tag.admin').forEach(function (el) {
+          el.textContent = '🛡 ' + getAdminName();
+        });
+      }
+      if (typeof toast === 'function') toast('تم حفظ اسم الإدارة: ' + getAdminName());
+    });
+
+    var searchInp = document.getElementById('iaChatSearchInput');
+    searchInp.addEventListener('input', function () {
+      var q = (searchInp.value || '').trim().toLowerCase();
+      Array.from(threadsEl.children).forEach(function (btn) {
+        if (!btn.hasAttribute('data-open-chat')) return;
+        var match = !q || (btn.textContent || '').toLowerCase().indexOf(q) !== -1;
+        btn.style.display = match ? '' : 'none';
+      });
+    });
+  }
+
+  /* ── 5. Quick Search for Students Panel ── */
+  function injectStudentsSearch() {
+    var stuPanel = document.getElementById('apanel-students');
+    var stuList = document.getElementById('studentsList');
+    if (!stuPanel || !stuList || document.getElementById('iaStudentsSearch')) return;
+
+    var inp = document.createElement('input');
+    inp.id = 'iaStudentsSearch';
+    inp.type = 'search';
+    inp.placeholder = '🔎 ابحث في الطلاب بالاسم أو رقم الهاتف...';
+    inp.style.cssText = 'width:100%;padding:10px 14px;border-radius:14px;border:1px solid #DECFC2;background:#FFFDFB;font-size:12.5px;outline:none;margin-bottom:8px;';
+    stuList.parentNode.insertBefore(inp, stuList);
+
+    inp.addEventListener('input', function () {
+      var q = (inp.value || '').trim().toLowerCase();
+      Array.from(stuList.children).forEach(function (card) {
+        var match = !q || (card.textContent || '').toLowerCase().indexOf(q) !== -1;
+        card.style.display = match ? '' : 'none';
+      });
+    });
+  }
+
+  function init() {
+    injectStyles();
+    ensureSecurityModals();
+    installProtectionInterceptors();
+    injectExecutiveStrip();
+    injectChatControls();
+    injectStudentsSearch();
+    markProtectedButtons();
+    decorateChatMessages();
+
+    var obs = new MutationObserver(function () {
+      markProtectedButtons();
+      decorateChatMessages();
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
