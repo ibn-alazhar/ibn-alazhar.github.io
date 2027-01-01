@@ -240,16 +240,46 @@
         </button>
       </div>
 
-      <!-- Tabs -->
-      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-        <button type="button" data-atab="lectures" class="atab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition">المحاضرات</button>
-        <button type="button" data-atab="announce" class="atab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition">التنبيهات والجدول</button>
-        <button type="button" data-atab="quiz" class="atab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition">أسئلة الاختبارات</button>
-        <button type="button" data-atab="students" class="atab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition">الطلاب المسجلين</button>
-        <button type="button" data-atab="messages" class="atab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition">الرسائل والمقترحات</button>
-        <button type="button" data-atab="chats" class="atab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition">محادثات الطلاب (راسل)</button>
-        <button type="button" data-atab="pdfstore" class="atab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition">متجر PDF والطلبات</button>
-        <button type="button" data-atab="security" class="atab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition">كلمة السر</button>
+      <!-- Organized Royal Admin Navigation Groups (v61) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <!-- Group 1: Content & Study -->
+        <div class="card rounded-2xl p-3.5 border border-[#C8A25A]/30 space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-[11px] font-extrabold tracking-wide text-[#5B1A2A]">📚 المحتوى والدراسة</span>
+            <span class="text-[10px] font-bold text-[#9B7A3B] bg-[#C8A25A]/15 px-2 py-0.5 rounded-full">4 أقسام</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-atab="lectures" class="atab-btn px-3 py-2 rounded-xl text-xs font-bold transition text-center">المحاضرات</button>
+            <button type="button" data-atab="pdfstore" class="atab-btn px-3 py-2 rounded-xl text-xs font-bold transition text-center">متجر PDF</button>
+            <button type="button" data-atab="quiz" class="atab-btn px-3 py-2 rounded-xl text-xs font-bold transition text-center">الاختبارات</button>
+            <button type="button" data-atab="announce" class="atab-btn px-3 py-2 rounded-xl text-xs font-bold transition text-center">التنبيهات والجدول</button>
+          </div>
+        </div>
+
+        <!-- Group 2: Students & Communication -->
+        <div class="card rounded-2xl p-3.5 border border-[#C8A25A]/30 space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-[11px] font-extrabold tracking-wide text-[#5B1A2A]">👥 الطلاب والتواصل</span>
+            <span class="text-[10px] font-bold text-[#9B7A3B] bg-[#C8A25A]/15 px-2 py-0.5 rounded-full">3 أقسام</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-atab="students" class="atab-btn px-3 py-2 rounded-xl text-xs font-bold transition text-center">الطلاب المسجلين</button>
+            <button type="button" data-atab="chats" class="atab-btn px-3 py-2 rounded-xl text-xs font-bold transition text-center">محادثات الطلاب</button>
+            <button type="button" data-atab="messages" class="atab-btn col-span-2 px-3 py-2 rounded-xl text-xs font-bold transition text-center">الرسائل والمقترحات</button>
+          </div>
+        </div>
+
+        <!-- Group 3: Security & Admin -->
+        <div class="card rounded-2xl p-3.5 border border-[#C8A25A]/30 space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-[11px] font-extrabold tracking-wide text-[#5B1A2A]">🛡️ الإدارة والأمان</span>
+            <span class="text-[10px] font-bold text-[#5B1A2A] bg-[#5B1A2A]/10 px-2 py-0.5 rounded-full">حماية عليا</span>
+          </div>
+          <div class="grid grid-cols-1 gap-1.5">
+            <button type="button" data-atab="security" class="atab-btn px-3 py-2 rounded-xl text-xs font-bold transition text-center">كلمات السر والحماية</button>
+            <button type="button" onclick="document.getElementById('iaSiteConfigBtn')?.click()" class="px-3 py-2 rounded-xl text-xs font-extrabold border border-[#C8A25A]/55 bg-[#C8A25A]/15 text-[#5B1A2A] hover:bg-[#C8A25A]/25 transition text-center">⚙️ تحكم المالك بالميزات 🔒</button>
+          </div>
+        </div>
       </div>
 
       <!-- TAB 1: LECTURES -->
@@ -572,14 +602,16 @@
 
     const switchATab = (t) => {
       activeATab = t;
-      ['lectures','announce','quiz','students','messages','chats','security'].forEach(k => {
-        document.getElementById('apanel-' + k).classList.toggle('hidden', k !== t);
+      ['lectures','announce','quiz','students','messages','chats','security','pdfstore'].forEach(k => {
+        const panel = document.getElementById('apanel-' + k);
+        if (panel) panel.classList.toggle('hidden', k !== t);
       });
       document.querySelectorAll('.atab-btn').forEach(b => {
         const on = b.dataset.atab === t;
+        const span = b.dataset.atab === 'messages' ? ' col-span-2' : '';
         b.className = on
-          ? 'atab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-[#5B1A2A] text-[#FAF5F2] transition'
-          : 'atab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap surface-alt text-[var(--muted)] hover:border-[#C8A25A] transition';
+          ? 'atab-btn' + span + ' px-3 py-2 rounded-xl text-xs font-bold text-center bg-[#5B1A2A] text-[#FAF5F2] shadow-xs transition'
+          : 'atab-btn' + span + ' px-3 py-2 rounded-xl text-xs font-bold text-center surface-alt text-[var(--muted)] hover:border-[#C8A25A] transition';
       });
     };
 
