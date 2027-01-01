@@ -3,7 +3,7 @@
   if (window.__iaAdminProLoaded) return;
   window.__iaAdminProLoaded = true;
 
-  var MASTER_HASH = 'c4e019d28b4b4ef863f29bafc188892dc01c2f2c38d8e3784ffcfaf2620f7c2e';
+  var MASTER_HASH = '4166f4b5348b2bde696d0cea071fdb66d303828971a5e87cac4e191b4deb2c9f';
   var SEC_LOG_KEY = '__ia_admin_sec_log_v1';
   var ADMIN_NAME_KEY = '__ia_admin_display_name';
   var CLOUD_MAIN_URL = 'https://api.restful-api.dev/objects/ff808181a2289a8e01a2ca55602e727c';
@@ -336,6 +336,7 @@
         '<span id="iaProHealthChip" class="ia-pro-chip live">● متصل بالسحابة</span>',
       '</div>',
       '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">',
+        '<button type="button" id="iaSiteConfigBtn" class="ia-pro-btn gold">⚙️ تحكم المالك بالميزات 🔒</button>',
         '<button type="button" id="iaSelfHealBtn" class="ia-pro-btn gold">🔄 تحديث وفحص الموقع 🔒</button>',
         '<button type="button" id="iaMaintBtn" class="ia-pro-btn soft">🛠 وضع الصيانة 🔒</button>',
         '<button type="button" id="iaBackupBtn" class="ia-pro-btn soft">⬇ نسخة احتياطية</button>',
@@ -347,6 +348,12 @@
 
     document.getElementById('iaBackupBtn').addEventListener('click', downloadFullBackup);
     document.getElementById('iaSecLogBtn').addEventListener('click', openSecurityLogModal);
+    var cfgBtn = document.getElementById('iaSiteConfigBtn');
+    if (cfgBtn) {
+      cfgBtn.addEventListener('click', function () {
+        openSiteConfigModal();
+      });
+    }
     var healBtn = document.getElementById('iaSelfHealBtn');
     if (healBtn) {
       healBtn.addEventListener('click', function () {
@@ -600,6 +607,234 @@
         document.getElementById('iaMaintMsgInput').value = mt.message || 'المنصة في صيانة سريعة لتحسين الخدمة وإضافة محتوى جديد — راجعين خلال دقائق بإذن الله.';
       }
     } catch (e) {}
+    modal.style.display = 'flex';
+  }
+
+
+  /* ── 3B. Master-Only Live Site Control Panel (Features / Custom Sections / Branding / Normal Pass) ── */
+  async function sha256HexLocal(str) {
+    var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+  }
+
+  async function openSiteConfigModal() {
+    var ok = await requireMasterPassword('الدخول لتحكم المالك في ميزات وإعدادات الموقع');
+    if (!ok) return;
+
+    var modal = document.getElementById('iaSiteConfigModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'iaSiteConfigModal';
+      modal.className = 'ia-sec-overlay';
+      modal.innerHTML = [
+        '<div class="ia-sec-box" style="max-width:620px;max-height:90vh;overflow-y:auto;">',
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">',
+            '<div>',
+              '<div style="font-size:16px;font-weight:900;color:#5B1A2A;">⚙️ تحكم المالك في ميزات وإعدادات الموقع</div>',
+              '<div style="font-size:11.5px;color:#7A665F;">كل تغيير هنا بيتطبق لايف على المنصة فوراً من غير تعديل كود</div>',
+            '</div>',
+            '<button type="button" id="iaCfgCloseX" style="width:32px;height:32px;border-radius:10px;border:1px solid #E2D4C6;background:#FAF3EA;color:#5B1A2A;font-weight:800;cursor:pointer;">✕</button>',
+          '</div>',
+
+          '<div style="background:#FAF3EA;border:1px solid #E2D4C6;border-radius:16px;padding:12px 14px;margin-bottom:12px;">',
+            '<div style="font-size:12.5px;font-weight:900;color:#5B1A2A;margin-bottom:8px;">1) تشغيل أو إيقاف الميزات لايف</div>',
+            '<div id="iaCfgToggles" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px;font-size:12px;font-weight:700;color:#3A2622;"></div>',
+          '</div>',
+
+          '<div style="background:#FAF3EA;border:1px solid #E2D4C6;border-radius:16px;padding:12px 14px;margin-bottom:12px;">',
+            '<div style="font-size:12.5px;font-weight:900;color:#5B1A2A;margin-bottom:8px;">2) هوية الموقع والترحيب والشريط الإعلاني</div>',
+            '<div style="display:grid;gap:8px;">',
+              '<input id="iaCfgSubtitle" type="text" placeholder="الوصف أسفل اسم المنصة (افتراضي: منصة طلاب الأزهر)" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid #DECFC2;background:#FFF;font-size:12px;" />',
+              '<input id="iaCfgGateWelcome" type="text" placeholder="جملة الترحيب في بوابة تسجيل الطالب" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid #DECFC2;background:#FFF;font-size:12px;" />',
+              '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">',
+                '<input id="iaCfgAnnText" type="text" placeholder="نص الشريط الإعلاني أعلى الرئيسية..." style="flex:1;min-width:180px;padding:9px 12px;border-radius:10px;border:1px solid #DECFC2;background:#FFF;font-size:12px;" />',
+                '<label style="display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:#5B1A2A;white-space:nowrap;"><input id="iaCfgAnnActive" type="checkbox" /> إظهار الإعلان</label>',
+              '</div>',
+            '</div>',
+          '</div>',
+
+          '<div style="background:#FAF3EA;border:1px solid #E2D4C6;border-radius:16px;padding:12px 14px;margin-bottom:12px;">',
+            '<div style="font-size:12.5px;font-weight:900;color:#5B1A2A;margin-bottom:8px;">3) إضافة قسم أو بطاقة جديدة (تفتح داخل المنصة)</div>',
+            '<div style="display:grid;gap:7px;">',
+              '<input id="iaCfgSecTitle" type="text" placeholder="اسم القسم الجديد (مثال: نتائج الامتحانات)" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid #DECFC2;background:#FFF;font-size:12px;" />',
+              '<input id="iaCfgSecDesc" type="text" placeholder="وصف قصير (اختياري)" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid #DECFC2;background:#FFF;font-size:12px;" />',
+              '<input id="iaCfgSecUrl" type="text" placeholder="رابط PDF أو صفحة تفتح داخل المنصة (اختياري)" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid #DECFC2;background:#FFF;font-size:12px;" />',
+              '<div style="display:flex;gap:8px;align-items:center;">',
+                '<select id="iaCfgSecPlace" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid #DECFC2;background:#FFF;font-size:12px;">',
+                  '<option value="both">الرئيسية + الشريط الجانبي</option>',
+                  '<option value="home">الرئيسية فقط</option>',
+                  '<option value="drawer">الشريط الجانبي فقط</option>',
+                '</select>',
+                '<button type="button" id="iaCfgAddSecBtn" class="ia-pro-btn gold" style="white-space:nowrap;">+ إضافة القسم</button>',
+              '</div>',
+            '</div>',
+            '<div id="iaCfgSecList" style="margin-top:10px;display:grid;gap:6px;"></div>',
+          '</div>',
+
+          '<div style="background:#FFF6EE;border:1px solid #E5C89A;border-radius:16px;padding:12px 14px;margin-bottom:12px;">',
+            '<div style="font-size:12.5px;font-weight:900;color:#5B1A2A;margin-bottom:6px;">4) تغيير كلمة سر النشر العادية (للمشرفين)</div>',
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;">',
+              '<input id="iaCfgNewPubPass" type="password" placeholder="كلمة سر الدخول العادية الجديدة (6 أحرف على الأقل)" style="flex:1;min-width:190px;padding:9px 12px;border-radius:10px;border:1px solid #DECFC2;background:#FFF;font-size:12px;" />',
+              '<button type="button" id="iaCfgSavePubPassBtn" class="ia-pro-btn soft">تحديث كلمة النشر</button>',
+            '</div>',
+          '</div>',
+
+          '<div style="display:flex;gap:8px;justify-content:flex-end;">',
+            '<button type="button" id="iaCfgCancelBtn" class="ia-pro-btn soft">إلغاء</button>',
+            '<button type="button" id="iaCfgSaveAllBtn" class="ia-pro-btn gold">💾 حفظ وتطبيق لايف</button>',
+          '</div>',
+        '</div>'
+      ].join('');
+      document.body.appendChild(modal);
+
+      var closeModal = function () { modal.style.display = 'none'; };
+      document.getElementById('iaCfgCloseX').addEventListener('click', closeModal);
+      document.getElementById('iaCfgCancelBtn').addEventListener('click', closeModal);
+    }
+
+    var FEATS = [
+      ['paidPdf', 'متجر الكتب والمذكرات PDF'],
+      ['exchange', 'تبادل الخدمات بين الطلاب'],
+      ['assistant', 'المساعد الذكي'],
+      ['liveStudy', 'يلا نذاكر سوا (لايف)'],
+      ['quiz', 'بنك الأسئلة والاختبارات'],
+      ['dhikr', 'الذكر والقرآن'],
+      ['studentGate', 'بوابة تسجيل الطالب الإجبارية']
+    ];
+
+    var state = {
+      features: { paidPdf: true, exchange: true, assistant: true, liveStudy: true, quiz: true, dhikr: true, studentGate: true },
+      branding: { subtitle: '', gateWelcome: '' },
+      customSections: []
+    };
+    var fullData = {};
+    var objName = 'sarh_alarabiya_db';
+
+    try {
+      var r = await fetch(CLOUD_MAIN_URL + '?t=' + Date.now());
+      if (r.ok) {
+        var j = await r.json();
+        objName = j.name || objName;
+        fullData = j.data || {};
+        var sc = fullData.siteConfig || {};
+        if (sc.features) FEATS.forEach(function (pair) { state.features[pair[0]] = sc.features[pair[0]] !== false; });
+        if (sc.branding) state.branding = { subtitle: sc.branding.subtitle || '', gateWelcome: sc.branding.gateWelcome || '' };
+        if (Array.isArray(sc.customSections)) state.customSections = sc.customSections.slice();
+      }
+    } catch (e) {}
+
+    var togglesEl = document.getElementById('iaCfgToggles');
+    togglesEl.innerHTML = FEATS.map(function (pair) {
+      var k = pair[0], lbl = pair[1];
+      return '<label style="display:flex;align-items:center;gap:6px;background:#FFF;border:1px solid #E2D4C6;border-radius:10px;padding:7px 10px;cursor:pointer;">' +
+        '<input type="checkbox" data-ia-cfg-feat="' + k + '" ' + (state.features[k] !== false ? 'checked' : '') + ' />' +
+        '<span>' + lbl + '</span>' +
+      '</label>';
+    }).join('');
+
+    document.getElementById('iaCfgSubtitle').value = state.branding.subtitle || '';
+    document.getElementById('iaCfgGateWelcome').value = state.branding.gateWelcome || '';
+    var ann = fullData.announcement || {};
+    document.getElementById('iaCfgAnnText').value = ann.text || '';
+    document.getElementById('iaCfgAnnActive').checked = !!ann.active;
+
+    function renderSecList() {
+      var listEl = document.getElementById('iaCfgSecList');
+      if (!state.customSections.length) {
+        listEl.innerHTML = '<div style="font-size:11.5px;color:#7A665F;text-align:center;padding:8px;">مفيش أقسام مضافة حالياً</div>';
+        return;
+      }
+      listEl.innerHTML = state.customSections.map(function (s, idx) {
+        return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#FFF;border:1px solid #E2D4C6;border-radius:10px;padding:7px 10px;">' +
+          '<div style="min-width:0;flex:1;">' +
+            '<div style="font-size:12px;font-weight:800;color:#5B1A2A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + String(s.title || '').replace(/</g, '&lt;') + '</div>' +
+            '<div style="font-size:10.5px;color:#7A665F;">' + (s.place === 'home' ? 'الرئيسية' : s.place === 'drawer' ? 'الشريط الجانبي' : 'الرئيسية + الشريط الجانبي') + (s.url ? ' · برابط داخل المنصة' : '') + '</div>' +
+          '</div>' +
+          '<button type="button" data-ia-del-sec="' + idx + '" style="padding:4px 9px;border-radius:8px;border:1px solid #E5B8B8;background:#FFF0F0;color:#8E1B2A;font-size:11px;font-weight:800;cursor:pointer;">حذف</button>' +
+        '</div>';
+      }).join('');
+      listEl.querySelectorAll('[data-ia-del-sec]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.customSections.splice(Number(b.dataset.iaDelSec), 1);
+          renderSecList();
+        });
+      });
+    }
+    renderSecList();
+
+    document.getElementById('iaCfgAddSecBtn').onclick = function () {
+      var t = (document.getElementById('iaCfgSecTitle').value || '').trim();
+      var d = (document.getElementById('iaCfgSecDesc').value || '').trim();
+      var u = (document.getElementById('iaCfgSecUrl').value || '').trim();
+      var p = document.getElementById('iaCfgSecPlace').value || 'both';
+      if (!t) { if (typeof toast === 'function') toast('اكتب اسم القسم الأول'); return; }
+      state.customSections.push({ id: 'sec_' + Date.now(), title: t, desc: d, url: u, place: p, active: true });
+      document.getElementById('iaCfgSecTitle').value = '';
+      document.getElementById('iaCfgSecDesc').value = '';
+      document.getElementById('iaCfgSecUrl').value = '';
+      renderSecList();
+    };
+
+    document.getElementById('iaCfgSavePubPassBtn').onclick = async function () {
+      var np = (document.getElementById('iaCfgNewPubPass').value || '').trim();
+      if (np.length < 6) { if (typeof toast === 'function') toast('كلمة السر لازم تكون 6 أحرف على الأقل'); return; }
+      try {
+        var h = await sha256HexLocal(np);
+        var r2 = await fetch(CLOUD_MAIN_URL + '?t=' + Date.now());
+        var j2 = await r2.json();
+        var d2 = j2.data || {};
+        d2.adminPassHash = h;
+        var putRes = await fetch(CLOUD_MAIN_URL, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: j2.name || objName, data: d2 })
+        });
+        if (!putRes.ok) throw new Error('HTTP ' + putRes.status);
+        if (typeof db !== 'undefined' && db) db.adminPassHash = h;
+        document.getElementById('iaCfgNewPubPass').value = '';
+        addSecLog('تغيير كلمة سر النشر العادية عبر المالك');
+        if (typeof toast === 'function') toast('تم تحديث كلمة سر النشر العادية ✓');
+      } catch (e) {
+        if (typeof toast === 'function') toast('تعذّر تحديث كلمة السر — جرّب تاني');
+      }
+    };
+
+    document.getElementById('iaCfgSaveAllBtn').onclick = async function () {
+      var feats = {};
+      togglesEl.querySelectorAll('[data-ia-cfg-feat]').forEach(function (chk) {
+        feats[chk.dataset.iaCfgFeat] = !!chk.checked;
+      });
+      var newCfg = {
+        features: feats,
+        branding: {
+          subtitle: (document.getElementById('iaCfgSubtitle').value || '').trim(),
+          gateWelcome: (document.getElementById('iaCfgGateWelcome').value || '').trim()
+        },
+        customSections: state.customSections
+      };
+      try {
+        var r3 = await fetch(CLOUD_MAIN_URL + '?t=' + Date.now());
+        var j3 = await r3.json();
+        var d3 = j3.data || {};
+        d3.siteConfig = newCfg;
+        d3.announcement = {
+          text: (document.getElementById('iaCfgAnnText').value || '').trim(),
+          active: !!document.getElementById('iaCfgAnnActive').checked
+        };
+        var putRes = await fetch(CLOUD_MAIN_URL, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: j3.name || objName, data: d3 })
+        });
+        if (!putRes.ok) throw new Error('HTTP ' + putRes.status);
+        addSecLog('تحديث إعدادات وميزات الموقع لايف');
+        modal.style.display = 'none';
+        if (typeof toast === 'function') toast('تم حفظ الإعدادات وتطبيقها لايف على المنصة ✓');
+      } catch (e) {
+        if (typeof toast === 'function') toast('تعذّر الحفظ مؤقتاً — جرّب تاني');
+      }
+    };
+
     modal.style.display = 'flex';
   }
 
