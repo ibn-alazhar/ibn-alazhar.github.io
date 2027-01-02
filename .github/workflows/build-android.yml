@@ -8,6 +8,9 @@ on:
       - "app/flutter_app/**"
       - ".github/workflows/build-android.yml"
 
+permissions:
+  contents: write
+
 jobs:
   build-android:
     runs-on: ubuntu-latest
@@ -40,6 +43,9 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Generate official Ibn Al-Azhar app icon
+        run: dart run flutter_launcher_icons
+
       - name: Build Android APK
         run: |
           flutter build apk --release \
@@ -52,6 +58,9 @@ jobs:
             --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL || 'https://yvevhugdaarzgfrshhue.supabase.co' }} \
             --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY || 'sb_publishable_SYQFWFmrBffOGsOYQgv2HA_HePL-YU3' }}
 
+      - name: Copy raw APK for direct student download
+        run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/ibn-alazhar.apk
+
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
@@ -63,3 +72,11 @@ jobs:
         with:
           name: ibn-alazhar-release-aab
           path: app/flutter_app/build/app/outputs/bundle/release/app-release.aab
+
+      - name: Publish direct APK link to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v9.0.0
+          name: تطبيق ابن الأزهر v9.0 (APK مباشر)
+          body: رابط تحميل مباشر لتطبيق ابن الأزهر للأندرويد بدون فك ضغط.
+          files: app/flutter_app/build/app/outputs/flutter-apk/ibn-alazhar.apk
