@@ -59,7 +59,7 @@ class SupabaseService {
     if (uid == null) throw StateError('يجب تسجيل الدخول أولًا.');
     await client.from('community_posts').insert({
       'author_id': uid,
-      'title': title,
+      'title': (title != null && title.isNotEmpty) ? title : null,
       'body': body,
       'category': category,
     });
@@ -73,7 +73,8 @@ class SupabaseService {
   }
 
   String publicPdfUrl(String storagePath, String? savedUrl) {
-    if (savedUrl != null && savedUrl.startsWith('http')) return savedUrl;
-    return client.storage.from('pdfs').getPublicUrl(storagePath);
+    if (savedUrl != null && savedUrl.trim().startsWith('http')) return savedUrl.trim();
+    if (storagePath.trim().isEmpty) return '';
+    return client.storage.from('pdfs').getPublicUrl(storagePath.trim());
   }
 }
