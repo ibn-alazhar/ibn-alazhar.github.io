@@ -45,9 +45,35 @@ class _CommunityScreenState extends State<CommunityScreen> {
         ],
       ),
     );
-    if (ok == true && bodyCtrl.text.trim().isNotEmpty) {
-      await SupabaseService.instance.createPost(title: titleCtrl.text.trim(), body: bodyCtrl.text.trim());
-      _refresh();
+    final title = titleCtrl.text.trim();
+    final body = bodyCtrl.text.trim();
+    titleCtrl.dispose();
+    bodyCtrl.dispose();
+
+    if (ok == true) {
+      if (body.isEmpty) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('اكتب نص المنشور الأول قبل النشر.')),
+          );
+        }
+        return;
+      }
+      try {
+        await SupabaseService.instance.createPost(title: title, body: body);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('تم نشر المنشور بنجاح!')),
+          );
+        }
+        _refresh();
+      } catch (_) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('تعذّر نشر المنشور حاليًا، تأكد من الاتصال بالإنترنت.')),
+          );
+        }
+      }
     }
   }
 
