@@ -95,39 +95,45 @@ class _MainShellState extends State<MainShell> {
       const ProfileScreen(),
     ];
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('ابن الأزهر', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-            Text('منصة طلاب الأزهر', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500)),
+    return PopScope(
+      canPop: _index == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _index != 0) _selectTab(0);
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('ابن الأزهر', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+              Text('منصة طلاب الأزهر', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500)),
+            ],
+          ),
+          actions: [
+            IconButton(
+              tooltip: 'تبديل المظهر',
+              onPressed: widget.onToggleTheme,
+              icon: Icon(widget.isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
+            ),
+            IconButton(
+              tooltip: 'ملفي والإدارة',
+              onPressed: () => _selectTab(4),
+              icon: const Icon(Icons.notifications_outlined),
+            ),
           ],
         ),
-        actions: [
-          IconButton(
-            tooltip: 'تبديل المظهر',
-            onPressed: widget.onToggleTheme,
-            icon: Icon(widget.isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
-          ),
-          IconButton(
-            tooltip: 'الإشعارات',
-            onPressed: () => _selectTab(4),
-            icon: const Icon(Icons.notifications_outlined),
-          ),
-        ],
-      ),
-      body: SafeArea(child: IndexedStack(index: _index, children: pages)),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: _selectTab,
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'الرئيسية'),
-          NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'الكتب'),
-          NavigationDestination(icon: Icon(Icons.auto_awesome_outlined), selectedIcon: Icon(Icons.auto_awesome), label: 'المساعد'),
-          NavigationDestination(icon: Icon(Icons.forum_outlined), selectedIcon: Icon(Icons.forum), label: 'المجتمع'),
-          NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'ملفي'),
-        ],
+        body: SafeArea(child: IndexedStack(index: _index, children: pages)),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _index,
+          onDestinationSelected: _selectTab,
+          destinations: const [
+            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'الرئيسية'),
+            NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'الكتب'),
+            NavigationDestination(icon: Icon(Icons.auto_awesome_outlined), selectedIcon: Icon(Icons.auto_awesome), label: 'المساعد'),
+            NavigationDestination(icon: Icon(Icons.forum_outlined), selectedIcon: Icon(Icons.forum), label: 'المجتمع'),
+            NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'ملفي'),
+          ],
+        ),
       ),
     );
   }
