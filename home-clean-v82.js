@@ -1,6 +1,6 @@
-/* ابن الأزهر — Ultra-Clean Luxury Homepage Organizer (v82.1)
- * Keeps ONLY the sleek «أقسام المنصة» design + «المنشورات الحديثة للطلاب» button + footer.
- * Hides ALL duplicate scattered homepage cards while keeping their DOM handlers alive.
+/* ابن الأزهر — Ultra-Clean Luxury Homepage Organizer (v82.2)
+ * - Full-screen folder pages (100vw x 100dvh) with Royal Burgundy header + رجوع ←
+ * - Adaptive Light Mode (الإضاءة العادية) & Obsidian Dark Mode (html.dark) colors
  */
 (function () {
   'use strict';
@@ -61,55 +61,54 @@
     }
   ];
 
-  function clickEl(sel) {
-    var el = document.querySelector(sel);
-    if (el) { el.click(); return true; }
-    return false;
-  }
-
-  function openById(id) {
-    var m = document.getElementById(id);
-    if (m) { m.classList.add('open'); m.style.display = 'flex'; }
-  }
-
-  function switchBottomTab(tab) {
-    var btn = document.querySelector('[data-tab="' + tab + '"], #tab-' + tab);
-    if (btn) btn.click();
-  }
-
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  }
+  function clickEl(sel) { var el = document.querySelector(sel); if (el) { el.click(); return true; } return false; }
+  function openById(id) { var m = document.getElementById(id); if (m) { m.classList.add('open'); m.style.display = 'flex'; } }
+  function switchBottomTab(tab) { var btn = document.querySelector('[data-tab="' + tab + '"], #tab-' + tab); if (btn) btn.click(); }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
   function injectStyles() {
     if (document.getElementById('iaHomeCleanV82Styles')) return;
     var st = document.createElement('style');
     st.id = 'iaHomeCleanV82Styles';
     st.textContent =
-      '/* Ultra-clean homepage: hide every scattered loose block, keep ONLY «أقسام المنصة» + footer */' +
       '#view-home > *:not(#iaCleanHomeV82):not(footer):not(.ia-site-footer):not(#iaSignatureFooter):not(#iaDynamicSectionsHost):not(#iacmsHomeHost):not(#iacmsMenuBar) { display: none !important; }' +
       '#iaCleanHomeV82 { display:flex; flex-direction:column; gap:14px; margin:8px 0 18px; }' +
-      '.iah82-posts-btn { width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 18px; border-radius:20px; border:1px solid rgba(212,175,55,0.48); background:linear-gradient(135deg,#4A1422 0%,#5B1A2A 55%,#350D17 100%); color:#FFF8EE; box-shadow:0 12px 28px rgba(0,0,0,.38); cursor:pointer; text-align:right; font-family:inherit; }' +
+      '.iah82-posts-btn { width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 18px; border-radius:20px; border:1px solid rgba(200,162,90,0.52); background:linear-gradient(135deg,#4A1422 0%,#5B1A2A 55%,#350D17 100%); color:#FFF8EE; box-shadow:0 10px 24px rgba(58,14,25,.24); cursor:pointer; text-align:right; font-family:inherit; }' +
       '.iah82-posts-btn:active { transform:scale(.985); }' +
       '.iah82-posts-t { font-size:15px; font-weight:900; color:#F5DC96; }' +
-      '.iah82-posts-s { font-size:11.5px; opacity:.86; margin-top:2px; }' +
-      '.iah82-posts-badge { padding:6px 12px; border-radius:999px; background:rgba(212,175,55,.20); border:1px solid rgba(212,175,55,.45); color:#F5DC96; font-size:11.5px; font-weight:800; white-space:nowrap; }' +
-      '.iah82-sec-title { font-size:14px; font-weight:800; color:#F3DC93; padding:0 4px; display:flex; justify-content:space-between; align-items:center; }' +
+      '.iah82-posts-s { font-size:11.5px; opacity:.88; margin-top:2px; color:#FAF2E8; }' +
+      '.iah82-posts-badge { padding:6px 12px; border-radius:999px; background:rgba(212,175,55,.22); border:1px solid rgba(212,175,55,.5); color:#F5DC96; font-size:11.5px; font-weight:800; white-space:nowrap; }' +
+
+      '/* Light Mode (الإضاءة العادية) defaults */' +
+      '.iah82-sec-title { font-size:14px; font-weight:900; color:#4A1523; padding:0 4px; display:flex; justify-content:space-between; align-items:center; }' +
       '.iah82-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }' +
-      '.iah82-folder { background:rgba(21,16,19,0.92); border:1px solid rgba(212,175,55,0.22); border-radius:18px; padding:16px 13px; text-align:right; color:#FFF8EE; cursor:pointer; display:flex; flex-direction:column; gap:8px; font-family:inherit; transition:border-color .15s, transform .12s; }' +
-      '.iah82-folder:active { transform:scale(.97); border-color:rgba(212,175,55,.55); }' +
-      '.iah82-f-ico { width:44px; height:44px; border-radius:13px; background:linear-gradient(135deg,#5B1A2A,#320C16); border:1px solid rgba(212,175,55,.35); display:flex; align-items:center; justify-content:center; font-size:20px; }' +
-      '.iah82-f-t { font-size:14px; font-weight:900; color:#F8EFE2; }' +
-      '.iah82-f-s { font-size:11.5px; opacity:.74; line-height:1.4; }' +
-      '#iah82Sheet { position:fixed; inset:0; z-index:9996; background:rgba(10,8,10,.82); backdrop-filter:blur(8px); display:none; align-items:flex-end; justify-content:center; padding:12px; direction:rtl; font-family:inherit; }' +
+      '.iah82-folder { background:#FFFFFF; border:1px solid rgba(176,136,64,0.32); border-radius:18px; padding:16px 13px; text-align:right; color:#2B141A; cursor:pointer; display:flex; flex-direction:column; gap:8px; font-family:inherit; box-shadow:0 6px 18px rgba(58,14,25,0.08); transition:border-color .15s, transform .12s; }' +
+      '.iah82-folder:active { transform:scale(.97); border-color:#B8893A; }' +
+      '.iah82-f-ico { width:44px; height:44px; border-radius:13px; background:linear-gradient(135deg,#5B1A2A,#320C16); border:1px solid rgba(212,175,55,.45); display:flex; align-items:center; justify-content:center; font-size:20px; }' +
+      '.iah82-f-t { font-size:14px; font-weight:900; color:#4A1523; }' +
+      '.iah82-f-s { font-size:11.5px; color:#664E55; line-height:1.4; }' +
+
+      '/* Full-screen folder page — Light Mode */' +
+      '#iah82Sheet { position:fixed; inset:0; z-index:9996; background:#F8F2EA; display:none; flex-direction:column; direction:rtl; font-family:inherit; }' +
       '#iah82Sheet.open { display:flex; }' +
-      '.iah82-sheet-box { width:100%; max-width:560px; max-height:84vh; overflow-y:auto; background:#140F12; border:1px solid rgba(212,175,55,.3); border-radius:22px; padding:14px; color:#FFF8EE; }' +
-      '.iah82-sheet-h { display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid rgba(255,255,255,.08); margin-bottom:10px; }' +
-      '.iah82-sheet-close { background:rgba(255,255,255,.08); color:#F3DC93; border:1px solid rgba(212,175,55,.3); border-radius:10px; padding:5px 11px; font-weight:800; font-size:12px; cursor:pointer; }' +
-      '.iah82-item-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }' +
-      '.iah82-item { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.09); border-radius:14px; padding:11px 10px; text-align:right; color:#FFF8EE; cursor:pointer; font-family:inherit; display:flex; flex-direction:column; gap:3px; }' +
-      '.iah82-item strong { font-size:12.5px; color:#F5DC96; }' +
-      '.iah82-item span { font-size:10.5px; opacity:.72; }';
+      '.iah82-sheet-box { width:100%; height:100dvh; display:flex; flex-direction:column; background:#F8F2EA; color:#2B141A; }' +
+      '.iah82-sheet-h { display:flex; justify-content:space-between; align-items:center; padding:16px 16px; background:linear-gradient(135deg,#4A1422,#641E30); color:#FFF8EE; border-bottom:1.5px solid rgba(212,175,55,.42); flex-shrink:0; box-shadow:0 6px 20px rgba(42,10,19,.20); }' +
+      '.iah82-sheet-close { background:rgba(245,220,150,.18); color:#F5DC96; border:1px solid rgba(245,220,150,.45); border-radius:11px; padding:7px 14px; font-weight:800; font-size:12.5px; cursor:pointer; }' +
+      '.iah82-item-grid { flex:1; overflow-y:auto; padding:14px; display:grid; grid-template-columns:1fr 1fr; gap:10px; align-content:start; max-width:760px; width:100%; margin:0 auto; box-sizing:border-box; }' +
+      '.iah82-item { background:#FFFFFF; border:1px solid rgba(176,136,64,0.28); border-radius:16px; padding:15px 12px; text-align:right; color:#2B141A; cursor:pointer; font-family:inherit; display:flex; flex-direction:column; gap:5px; box-shadow:0 4px 14px rgba(58,14,25,0.06); }' +
+      '.iah82-item:active { transform:scale(.97); border-color:#5B1A2A; }' +
+      '.iah82-item strong { font-size:13.5px; color:#4A1523; font-weight:800; }' +
+      '.iah82-item span { font-size:11px; color:#664E55; line-height:1.4; }' +
+
+      '/* Dark Mode (Obsidian Luxury) overrides */' +
+      'html.dark .iah82-sec-title { color:#F3DC93; }' +
+      'html.dark .iah82-folder { background:rgba(21,16,19,0.92); border-color:rgba(212,175,55,0.22); color:#FFF8EE; box-shadow:none; }' +
+      'html.dark .iah82-f-t { color:#F8EFE2; }' +
+      'html.dark .iah82-f-s { color:rgba(255,248,238,0.74); }' +
+      'html.dark #iah82Sheet, html.dark .iah82-sheet-box { background:#0D090C; color:#FFF8EE; }' +
+      'html.dark .iah82-item { background:rgba(255,255,255,.045); border-color:rgba(212,175,55,.16); color:#FFF8EE; box-shadow:none; }' +
+      'html.dark .iah82-item strong { color:#F5DC96; }' +
+      'html.dark .iah82-item span { color:rgba(255,248,238,0.72); }';
     document.head.appendChild(st);
   }
 
@@ -119,8 +118,8 @@
     sheet.innerHTML =
       '<div class="iah82-sheet-box">' +
         '<div class="iah82-sheet-h">' +
-          '<div><div style="font-size:15px;font-weight:900;color:#F5DC96;">' + esc(folder.icon) + ' ' + esc(folder.title) + '</div><div style="font-size:11px;opacity:.7;">' + folder.items.length + ' أدوات داخل القسم</div></div>' +
-          '<button type="button" class="iah82-sheet-close" id="iah82CloseBtn">إغلاق ×</button>' +
+          '<div><div style="font-size:16px;font-weight:900;color:#F5DC96;">' + esc(folder.icon) + ' ' + esc(folder.title) + '</div><div style="font-size:11px;opacity:.82;">' + folder.items.length + ' أدوات داخل القسم</div></div>' +
+          '<button type="button" class="iah82-sheet-close" id="iah82CloseBtn">رجوع ←</button>' +
         '</div>' +
         '<div class="iah82-item-grid">' +
           folder.items.map(function (it, i) {
@@ -130,7 +129,6 @@
       '</div>';
     sheet.classList.add('open');
     sheet.querySelector('#iah82CloseBtn').onclick = function () { sheet.classList.remove('open'); };
-    sheet.onclick = function (e) { if (e.target === sheet) sheet.classList.remove('open'); };
     sheet.querySelectorAll('[data-item-idx]').forEach(function (btn) {
       btn.onclick = function () {
         sheet.classList.remove('open');
@@ -157,7 +155,7 @@
         '</div>' +
         '<span class="iah82-posts-badge">نشر وتصفح ←</span>' +
       '</button>' +
-      '<div class="iah82-sec-title"><span>أقسام المنصة</span><span style="font-size:11.5px;opacity:.75;">4 أقسام منظمة</span></div>' +
+      '<div class="iah82-sec-title"><span>أقسام المنصة</span><span style="font-size:11.5px;opacity:.78;">4 أقسام منظمة</span></div>' +
       '<div class="iah82-grid">' +
         FOLDERS.map(function (f) {
           return '<button type="button" class="iah82-folder" data-folder-id="' + f.id + '">' +
