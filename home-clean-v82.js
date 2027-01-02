@@ -1,7 +1,6 @@
-/* ابن الأزهر — Clean Luxury Homepage Organizer (v82)
- * Declutters the homepage into:
- * 1) Prominent button: «المنشورات الحديثة للطلاب»
- * 2) 4 sleek organized royal folders covering EVERY tool (no deletions, no broken handlers!)
+/* ابن الأزهر — Ultra-Clean Luxury Homepage Organizer (v82.1)
+ * Keeps ONLY the sleek «أقسام المنصة» design + «المنشورات الحديثة للطلاب» button + footer.
+ * Hides ALL duplicate scattered homepage cards while keeping their DOM handlers alive.
  */
 (function () {
   'use strict';
@@ -87,30 +86,21 @@
     var st = document.createElement('style');
     st.id = 'iaHomeCleanV82Styles';
     st.textContent =
-      '/* Hide cluttered loose homepage cards (kept in DOM so folder actions still work) */' +
-      '#view-home #homeOpenCollegeBooksBtn,' +
-      '#view-home #homeOpenFlashcardsBtn,' +
-      '#view-home #homeOpenArudBtn,' +
-      '#view-home #homeOpenAssistantBtn,' +
-      '#view-home #iav80LaunchRow,' +
-      '#view-home #iaStudentFoldersHost,' +
-      '#view-home #iaStudentFoldersSection,' +
-      '#view-home #iaDynamicSectionsHost,' +
-      '#view-home .ia-cb-home-banner,' +
-      '#view-home .ia-st-row { display: none !important; }' +
-      '#iaCleanHomeV82 { display:flex; flex-direction:column; gap:14px; margin:12px 0 18px; }' +
+      '/* Ultra-clean homepage: hide every scattered loose block, keep ONLY «أقسام المنصة» + footer */' +
+      '#view-home > *:not(#iaCleanHomeV82):not(footer):not(.ia-site-footer):not(#iaSignatureFooter):not(#iaDynamicSectionsHost):not(#iacmsHomeHost):not(#iacmsMenuBar) { display: none !important; }' +
+      '#iaCleanHomeV82 { display:flex; flex-direction:column; gap:14px; margin:8px 0 18px; }' +
       '.iah82-posts-btn { width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 18px; border-radius:20px; border:1px solid rgba(212,175,55,0.48); background:linear-gradient(135deg,#4A1422 0%,#5B1A2A 55%,#350D17 100%); color:#FFF8EE; box-shadow:0 12px 28px rgba(0,0,0,.38); cursor:pointer; text-align:right; font-family:inherit; }' +
       '.iah82-posts-btn:active { transform:scale(.985); }' +
       '.iah82-posts-t { font-size:15px; font-weight:900; color:#F5DC96; }' +
       '.iah82-posts-s { font-size:11.5px; opacity:.86; margin-top:2px; }' +
       '.iah82-posts-badge { padding:6px 12px; border-radius:999px; background:rgba(212,175,55,.20); border:1px solid rgba(212,175,55,.45); color:#F5DC96; font-size:11.5px; font-weight:800; white-space:nowrap; }' +
-      '.iah82-sec-title { font-size:13px; font-weight:800; color:#F3DC93; padding:0 4px; display:flex; justify-content:space-between; align-items:center; }' +
-      '.iah82-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }' +
-      '.iah82-folder { background:rgba(21,16,19,0.92); border:1px solid rgba(212,175,55,0.22); border-radius:18px; padding:15px 12px; text-align:right; color:#FFF8EE; cursor:pointer; display:flex; flex-direction:column; gap:7px; font-family:inherit; transition:border-color .15s, transform .12s; }' +
+      '.iah82-sec-title { font-size:14px; font-weight:800; color:#F3DC93; padding:0 4px; display:flex; justify-content:space-between; align-items:center; }' +
+      '.iah82-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }' +
+      '.iah82-folder { background:rgba(21,16,19,0.92); border:1px solid rgba(212,175,55,0.22); border-radius:18px; padding:16px 13px; text-align:right; color:#FFF8EE; cursor:pointer; display:flex; flex-direction:column; gap:8px; font-family:inherit; transition:border-color .15s, transform .12s; }' +
       '.iah82-folder:active { transform:scale(.97); border-color:rgba(212,175,55,.55); }' +
-      '.iah82-f-ico { width:40px; height:40px; border-radius:12px; background:linear-gradient(135deg,#5B1A2A,#320C16); border:1px solid rgba(212,175,55,.35); display:flex; align-items:center; justify-content:center; font-size:18px; }' +
-      '.iah82-f-t { font-size:13.5px; font-weight:900; color:#F8EFE2; }' +
-      '.iah82-f-s { font-size:11px; opacity:.72; line-height:1.35; }' +
+      '.iah82-f-ico { width:44px; height:44px; border-radius:13px; background:linear-gradient(135deg,#5B1A2A,#320C16); border:1px solid rgba(212,175,55,.35); display:flex; align-items:center; justify-content:center; font-size:20px; }' +
+      '.iah82-f-t { font-size:14px; font-weight:900; color:#F8EFE2; }' +
+      '.iah82-f-s { font-size:11.5px; opacity:.74; line-height:1.4; }' +
       '#iah82Sheet { position:fixed; inset:0; z-index:9996; background:rgba(10,8,10,.82); backdrop-filter:blur(8px); display:none; align-items:flex-end; justify-content:center; padding:12px; direction:rtl; font-family:inherit; }' +
       '#iah82Sheet.open { display:flex; }' +
       '.iah82-sheet-box { width:100%; max-width:560px; max-height:84vh; overflow-y:auto; background:#140F12; border:1px solid rgba(212,175,55,.3); border-radius:22px; padding:14px; color:#FFF8EE; }' +
@@ -167,7 +157,7 @@
         '</div>' +
         '<span class="iah82-posts-badge">نشر وتصفح ←</span>' +
       '</button>' +
-      '<div class="iah82-sec-title"><span>أقسام المنصة</span><span style="font-size:11px;opacity:.7;">4 أقسام منظمة</span></div>' +
+      '<div class="iah82-sec-title"><span>أقسام المنصة</span><span style="font-size:11.5px;opacity:.75;">4 أقسام منظمة</span></div>' +
       '<div class="iah82-grid">' +
         FOLDERS.map(function (f) {
           return '<button type="button" class="iah82-folder" data-folder-id="' + f.id + '">' +
@@ -178,10 +168,9 @@
         }).join('') +
       '</div>';
 
-    // Insert cleanly near top of #view-home (after search/banner if present)
-    var footer = home.querySelector('footer');
+    var footer = home.querySelector('footer, #iaSignatureFooter');
     if (footer) home.insertBefore(wrap, footer);
-    else home.appendChild(wrap);
+    else home.insertBefore(wrap, home.firstChild);
 
     var sheet = document.createElement('div');
     sheet.id = 'iah82Sheet';
