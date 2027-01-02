@@ -40,6 +40,15 @@ jobs:
             flutter create --org com.ibnalazhar.app --project-name ibn_alazhar --platforms android,ios .
           fi
 
+      - name: Ensure Android INTERNET & NETWORK permissions in main AndroidManifest.xml
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if ! grep -q "android.permission.INTERNET" "$MANIFEST"; then
+            sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>\n    <application|' "$MANIFEST"
+          fi
+          grep -n "android.permission" "$MANIFEST"
+
+
       - name: Install dependencies
         run: flutter pub get
 
