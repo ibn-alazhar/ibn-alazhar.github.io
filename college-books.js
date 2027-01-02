@@ -430,9 +430,30 @@
       return;
     }
 
+    var modalEl = document.getElementById('iaCollegeBooksModal');
+    var sheetEl = modalEl ? (modalEl.querySelector('.ia-cb-sheet') || modalEl.firstElementChild) : null;
+    if (sheetEl) {
+      if (state.step === 'viewer') {
+        modalEl.style.padding = '0';
+        sheetEl.style.maxWidth = '100vw';
+        sheetEl.style.width = '100vw';
+        sheetEl.style.height = '100dvh';
+        sheetEl.style.maxHeight = '100dvh';
+        sheetEl.style.borderRadius = '0';
+        body.style.padding = '4px 0 0';
+      } else {
+        modalEl.style.padding = '';
+        sheetEl.style.maxWidth = '';
+        sheetEl.style.width = '';
+        sheetEl.style.height = '';
+        sheetEl.style.maxHeight = '';
+        sheetEl.style.borderRadius = '';
+        body.style.padding = '';
+      }
+    }
     if (state.step === 'viewer' && state.activeBook) {
       titleEl.textContent = state.activeBook.title || 'قراءة PDF';
-      subEl.textContent = 'قراءة مباشرة داخل المنصة';
+      subEl.textContent = 'قراءة كاملة داخل المنصة';
       backBtn.style.display = 'inline-flex';
       var pdfUrl = String(state.activeBook.url || '');
       var dlName = (state.activeBook.title || 'book').replace(/[^\w\u0600-\u06FF\- ]/g, '').trim() + '.pdf';
@@ -448,7 +469,7 @@
             '<a href="' + esc(pdfUrl) + '" target="_blank" rel="noopener" class="ia-cb-filter-pill" style="text-decoration:none;">خارجي ↗</a>' +
           '</div>' +
         '</div>' +
-        '<div id="iaPdfCanvasWrap" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#1A1518;border-radius:14px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:10px;">' +
+        '<div id="iaPdfCanvasWrap" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#110D10;border-radius:0;padding:4px 0 24px;display:flex;flex-direction:column;align-items:center;gap:8px;overflow-x:auto;">' +
           '<div id="iaPdfLoader" style="padding:36px 12px;text-align:center;color:#F3DC93;font-size:13px;font-weight:700;">جاري تجهيز صفحات الكتاب للقراءة المباشرة...</div>' +
         '</div>';
 
@@ -479,9 +500,9 @@
           rendered[num + '_' + zoomScale] = true;
           pdfDocRef.getPage(num).then(function (page) {
             var baseVp = page.getViewport({ scale: 1 });
-            var targetW = Math.max(280, (wrap.clientWidth - 20)) * zoomScale;
+            var targetW = Math.max(340, wrap.clientWidth) * zoomScale;
             var scale = targetW / baseVp.width;
-            var dpr = Math.min(window.devicePixelRatio || 1, 2);
+            var dpr = Math.max(2, Math.min(window.devicePixelRatio || 2, 3));
             var vp = page.getViewport({ scale: scale });
             canvas.width = Math.floor(vp.width * dpr);
             canvas.height = Math.floor(vp.height * dpr);
@@ -512,9 +533,10 @@
           for (var i = 1; i <= total; i++) {
             var holder = document.createElement('div');
             holder.setAttribute('data-page', String(i));
-            holder.style.cssText = 'position:relative;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.35);min-height:220px;width:fit-content;max-width:100%;';
+            holder.style.cssText = 'position:relative;background:#fff;border-radius:2px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.5);min-height:260px;width:fit-content;max-width:none;';
             var cvs = document.createElement('canvas');
             cvs.style.display = 'block';
+            cvs.style.imageRendering = 'auto';
             var tag = document.createElement('div');
             tag.textContent = i + ' / ' + total;
             tag.style.cssText = 'position:absolute;bottom:6px;left:6px;background:rgba(15,10,14,.72);color:#F3DC93;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;';
@@ -532,7 +554,7 @@
             buildPages();
             var zIn = document.getElementById('iaPdfZoomIn');
             var zOut = document.getElementById('iaPdfZoomOut');
-            if (zIn) zIn.onclick = function () { zoomScale = Math.min(2.0, +(zoomScale + 0.25).toFixed(2)); buildPages(); };
+            if (zIn) zIn.onclick = function () { zoomScale = Math.min(3.0, +(zoomScale + 0.25).toFixed(2)); buildPages(); };
             if (zOut) zOut.onclick = function () { zoomScale = Math.max(0.75, +(zoomScale - 0.25).toFixed(2)); buildPages(); };
           }).catch(function () {
             if (loader) loader.innerHTML = 'تعذّر قراءة ملف PDF مباشرة. اضغط <a href="' + esc(url) + '" download="' + esc(dlName) + '" style="color:#F3DC93;font-weight:900;">حفظ على الموبايل ⬇</a> أو <a href="' + esc(url) + '" target="_blank" rel="noopener" style="color:#93C5FD;font-weight:900;">فتح خارجي ↗</a>.';
