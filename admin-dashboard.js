@@ -3,7 +3,7 @@
   'use strict';
 
   var MAIN_API = 'https://api.restful-api.dev/objects/ff808181a2289a8e01a2ca55602e727c';
-  var VERSION = 'v77';
+  var VERSION = 'v80';
 
   var SVG = {
     book: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
