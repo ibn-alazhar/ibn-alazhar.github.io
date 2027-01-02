@@ -22,8 +22,29 @@ class _BooksScreenState extends State<BooksScreen> {
   }
 
   Future<void> _openPdf(String url) async {
-    final uri = Uri.parse(url);
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (url.trim().isEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('رابط هذا الكتاب غير متاح حاليًا.')),
+        );
+      }
+      return;
+    }
+    try {
+      final uri = Uri.parse(url);
+      final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!ok && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تعذّر فتح ملف PDF على هذا الجهاز.')),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('رابط الكتاب غير صالح أو لا يوجد تطبيق لفتحه.')),
+        );
+      }
+    }
   }
 
   @override
