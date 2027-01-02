@@ -335,7 +335,7 @@
     strip.innerHTML = [
       '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">',
         '<span class="ia-pro-chip sec">🛡 الحماية الثنائية مفعّلة</span>',
-        '<span id="iaProHealthChip" class="ia-pro-chip live">● متصل بالسحابة</span>',
+        '<span id="iaProHealthChip" class="ia-pro-chip live">● Supabase متصل</span>',
       '</div>',
       '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">',
         '<button type="button" id="iaSiteConfigBtn" class="ia-pro-btn gold">⚙️ تحكم المالك بالميزات 🔒</button>',
@@ -376,7 +376,7 @@
       var s = ev.detail.status;
       if (s === 'online') {
         chip.className = 'ia-pro-chip live';
-        chip.textContent = '● متصل بالسحابة';
+        chip.textContent = '● Supabase متصل';
       } else if (s === 'cached') {
         chip.className = 'ia-pro-chip cached';
         chip.textContent = '● نسخة محفوظة (مؤقت)';
