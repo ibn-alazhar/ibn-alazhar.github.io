@@ -177,7 +177,7 @@
       box-shadow: 0 8px 26px rgba(42, 10, 19, 0.24) !important;
     }
     /* Clean Elevated Executive Cards */
-    main section,
+    main section:not(.ia-app-launcher):not(#iaAppLauncher),
     .kpi-card,
     .card,
     .ia-cb-admin-card {
@@ -264,6 +264,60 @@
       background: linear-gradient(135deg, #5B1A2A 0%, #3E101C 100%) !important;
       color: #F0D594 !important;
       border-color: #C8A25A !important;
+    }
+    /* Restore sharp Royal Obsidian contrast for Apps Launcher (v81.1 fix) */
+    #iaAppLauncher,
+    .ia-app-launcher {
+      background: linear-gradient(155deg, rgba(32,12,18,0.96), rgba(16,10,14,0.97)) !important;
+      border: 1px solid rgba(212,175,55,0.34) !important;
+      color: #FFFDF9 !important;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.42) !important;
+    }
+    #iaAppLauncher .ia-app-launcher-head,
+    .ia-app-launcher-head {
+      color: #F7E5BF !important;
+      border-bottom: 1px solid rgba(212,175,55,0.20) !important;
+    }
+    #iaAppLauncher .ia-app-tile,
+    .ia-app-tile {
+      background: rgba(255,255,255,0.06) !important;
+      border: 1px solid rgba(212,175,55,0.22) !important;
+      color: #FFFDF9 !important;
+    }
+    #iaAppLauncher .ia-app-tile:hover,
+    #iaAppLauncher .ia-app-tile:active {
+      background: rgba(91,26,42,0.55) !important;
+      border-color: rgba(240,213,148,0.55) !important;
+    }
+    #iaAppLauncher .ia-app-ico,
+    .ia-app-ico {
+      background: linear-gradient(135deg, #5B1A2A, #3A0E19) !important;
+      border: 1px solid rgba(212,175,55,0.42) !important;
+      color: #F5DC96 !important;
+    }
+    #iaAppLauncher .ia-app-label,
+    .ia-app-label,
+    #iaAppLauncher span,
+    #iaAppLauncher div {
+      text-shadow: none !important;
+    }
+    /* Clean non-overlapping v81 quick toolbar */
+    #iaV81Bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 8px 12px 4px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    #iaV81Bar button {
+      position: static !important;
+      width: 100% !important;
+      justify-content: center !important;
+      padding: 10px 10px !important;
+      font-size: 12.5px !important;
+      border-radius: 12px !important;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.24) !important;
     }
   </style>
 </head>
@@ -1703,7 +1757,7 @@
   <script src="admin-studio.js?v=77" defer></script>
   <script src="college-books.js?v=77" defer></script>
   <script src="plugins-core.js?v=80.1" defer></script>
-  <script src="admin-control-center.js?v=80.1" defer></script>
-  <script src="cms-builder.js?v=81" defer></script>
+  <script src="admin-control-center.js?v=81.1" defer></script>
+  <script src="cms-builder.js?v=81.1" defer></script>
 </body>
 </html>
