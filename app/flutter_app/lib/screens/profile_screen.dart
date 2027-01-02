@@ -27,6 +27,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String _friendlyError(Object e) {
     final msg = e is AuthException ? e.message : e.toString();
     final low = msg.toLowerCase();
+    if (low.contains('failed host lookup') || low.contains('socketexception') || low.contains('clientexception')) {
+      return 'تعذّر الاتصال بالخادم. تأكد من الإنترنت وجرّب مرة أخرى.';
+    }
     if (low.contains('already registered') || low.contains('user already exists')) {
       return 'البريد الإلكتروني ده مسجّل قبل كده — دوس «تسجيل الدخول».';
     }
@@ -191,16 +194,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
             onPressed: _busy ? null : () => _signInOrUp(true),
             child: const Text('إنشاء حساب جديد'),
           ),
-          const SizedBox(height: 22),
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.admin_panel_settings_outlined, color: AzharColors.burgundy),
-              title: const Text('لوحة الإدارة والتحكم', style: TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: const Text('إدارة الكتب والأقسام والمنشورات'),
-              trailing: const Icon(Icons.open_in_new),
-              onTap: _openAdminPanel,
-            ),
-          ),
         ],
       );
     }
@@ -209,6 +202,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       future: SupabaseService.instance.fetchMyProfile(),
       builder: (context, snap) {
         final p = snap.data;
+        final role = p?['role']?.toString() ?? 'student';
+        final isStaff = role == 'admin' || role == 'super_admin';
         return ListView(
           padding: const EdgeInsets.all(20),
           children: [
@@ -222,24 +217,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 subtitle: Text('${p?['faculty'] ?? 'كلية اللغة العربية'} · الفرقة ${p?['academic_year'] ?? 1}'),
               ),
             ),
-            const SizedBox(height: 12),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.shield_outlined, color: AzharColors.gold),
-                title: const Text('الدور داخل المنصة'),
-                trailing: Text(p?['role']?.toString() ?? 'student', style: const TextStyle(fontWeight: FontWeight.w700)),
+            if (isStaff) ...[
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.admin_panel_settings_outlined, color: AzharColors.burgundy),
+                  title: const Text('لوحة الإدارة والتحكم', style: TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: const Text('متاحة للإدارة فقط'),
+                  trailing: const Icon(Icons.open_in_new),
+                  onTap: _openAdminPanel,
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.admin_panel_settings_outlined, color: AzharColors.burgundy),
-                title: const Text('لوحة الإدارة والتحكم', style: TextStyle(fontWeight: FontWeight.w700)),
-                subtitle: const Text('فتح admin.html لإدارة المنصة'),
-                trailing: const Icon(Icons.open_in_new),
-                onTap: _openAdminPanel,
-              ),
-            ),
+            ],
             const SizedBox(height: 20),
             OutlinedButton.icon(
               onPressed: () async {
