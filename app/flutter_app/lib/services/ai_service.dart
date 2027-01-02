@@ -72,7 +72,7 @@ class AiService {
       throw Exception('سجّل دخولك أولًا لاستخدام مساعد ابن الأزهر الذكي.');
     }
 
-    final uri = Uri.parse('${SupabaseConfig.url}/functions/v1/ai-assistant');
+    final uri = Uri.parse('${SupabaseConfig.url}/functions/v1/hyper-endpoint');
     final res = await http.post(
       uri,
       headers: {
