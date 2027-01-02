@@ -1,0 +1,65 @@
+name: Build Ibn Al-Azhar Android (APK & AAB)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths:
+      - "app/flutter_app/**"
+      - ".github/workflows/build-android.yml"
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app/flutter_app
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: "stable"
+          cache: true
+
+      - name: Initialize missing platform folders (android/ios) if needed
+        run: |
+          if [ ! -d "android" ]; then
+            flutter create --org com.ibnalazhar.app --project-name ibn_alazhar --platforms android,ios .
+          fi
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build Android APK
+        run: |
+          flutter build apk --release \
+            --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL || 'https://yvevhugdaarzgfrshhue.supabase.co' }} \
+            --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY || 'sb_publishable_SYQFWFmrBffOGsOYQgv2HA_HePL-YU3' }}
+
+      - name: Build Android App Bundle (AAB)
+        run: |
+          flutter build appbundle --release \
+            --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL || 'https://yvevhugdaarzgfrshhue.supabase.co' }} \
+            --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY || 'sb_publishable_SYQFWFmrBffOGsOYQgv2HA_HePL-YU3' }}
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ibn-alazhar-release-apk
+          path: app/flutter_app/build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Upload AAB Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ibn-alazhar-release-aab
+          path: app/flutter_app/build/app/outputs/bundle/release/app-release.aab
