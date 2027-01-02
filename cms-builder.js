@@ -399,7 +399,17 @@
     if (document.getElementById('cmsFab')) return;
     injectStyles();
     var fab = document.createElement('button'); fab.id = 'cmsFab'; fab.type = 'button'; fab.innerHTML = '<span>🧩</span><span>منشئ الصفحات CMS v81</span>';
-    document.body.appendChild(fab);
+    (function(el){
+      var bar = document.getElementById('iaV81Bar');
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'iaV81Bar';
+        var mainEl = document.querySelector('main');
+        if (mainEl && mainEl.parentNode) mainEl.parentNode.insertBefore(bar, mainEl);
+        else document.body.insertBefore(bar, document.body.firstChild);
+      }
+      bar.appendChild(el);
+    })(fab);
     var modal = document.createElement('div'); modal.id = 'cmsModal';
     modal.innerHTML = '<div class="cms-shell">' +
       '<div class="cms-head"><div class="cms-title">منشئ الصفحات والتحكم المركزي — CMS v81</div>' +
