@@ -840,6 +840,55 @@
     }
   }
 
+  function openArabicYearsDirectly() {
+    ensureStudentModal();
+    state.selectedFacultyId = 'arabic';
+    state.selectedYearId = null;
+    state.activeBook = null;
+    state.step = 'years';
+    document.getElementById('iaCollegeBooksModal').classList.add('open');
+    renderStudentModal();
+    fetchBooks(false).then(function () {
+      updateArabicFolderCardCount();
+      if (document.getElementById('iaCollegeBooksModal').classList.contains('open')) renderStudentModal();
+    });
+  }
+
+  function updateArabicFolderCardCount() {
+    var btn = document.getElementById('openArabicFacultyFolderBtn');
+    if (!btn) return;
+    var count = (Array.isArray(state.books) ? state.books : []).filter(function (b) { return (b.facultyId || 'arabic') === 'arabic'; }).length;
+    // Update truncated subtitle cleanly
+    var ps = btn.querySelectorAll('p, div, span');
+    ps.forEach(function (el) {
+      if (el.children.length === 0) {
+        var t = (el.textContent || '').trim();
+        if (t.indexOf('جامعة الأزهر') !== -1) el.textContent = '4 فرق · اضغط لاختيار الفرقة وعرض الكتب PDF';
+        if (t === '0 ملف' || /^\d+ ملف$/.test(t) || /^\d+ كتاب$/.test(t)) el.textContent = count + (count === 1 ? ' كتاب PDF' : ' كتب PDF');
+        if (t === '8 مواد دراسية') el.textContent = '4 فرق دراسية';
+      }
+    });
+  }
+
+  function bindArabicFolderBtn() {
+    var btn = document.getElementById('openArabicFacultyFolderBtn');
+    if (!btn || btn.dataset.iaYearsWired) return;
+    btn.dataset.iaYearsWired = '1';
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openArabicYearsDirectly();
+    }, true);
+    updateArabicFolderCardCount();
+  }
+
+  setTimeout(bindArabicFolderBtn, 150);
+  document.addEventListener('DOMContentLoaded', function () {
+    setTimeout(bindArabicFolderBtn, 200);
+    setTimeout(updateArabicFolderCardCount, 900);
+  });
+
+  window.__iaOpenArabicYears = openArabicYearsDirectly;
   window.__iaOpenCollegeBooks = openStudentModal;
 
   if (document.readyState === 'loading') {
