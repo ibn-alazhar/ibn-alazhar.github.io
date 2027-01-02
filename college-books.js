@@ -453,115 +453,104 @@
     }
     if (state.step === 'viewer' && state.activeBook) {
       titleEl.textContent = state.activeBook.title || 'قراءة PDF';
-      subEl.textContent = 'قراءة كاملة داخل المنصة';
+      subEl.textContent = 'قراءة كاملة وواضحة داخل المنصة';
       backBtn.style.display = 'inline-flex';
       var pdfUrl = String(state.activeBook.url || '');
       var dlName = (state.activeBook.title || 'book').replace(/[^\w\u0600-\u06FF\- ]/g, '').trim() + '.pdf';
+      var gviewUrl = 'https://docs.google.com/gview?embedded=true&url=' + encodeURIComponent(pdfUrl);
+
       body.innerHTML =
-        '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:6px 8px;background:rgba(91,26,42,.18);border:1px solid rgba(212,175,55,.28);border-radius:12px;margin-bottom:8px;flex-shrink:0;">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:6px 8px;background:rgba(91,26,42,.28);border-bottom:1px solid rgba(212,175,55,.28);flex-shrink:0;">' +
+          '<button type="button" id="iaPdfSwitchBtn" class="ia-cb-filter-pill" style="font-size:11px;">قارئ بديل</button>' +
           '<div style="display:flex;align-items:center;gap:6px;">' +
-            '<button type="button" id="iaPdfZoomOut" class="ia-cb-filter-pill" style="padding:4px 10px;">−</button>' +
-            '<span id="iaPdfStatus" style="font-size:11.5px;font-weight:700;color:var(--text,#fff);">جاري تحميل الكتاب...</span>' +
-            '<button type="button" id="iaPdfZoomIn" class="ia-cb-filter-pill" style="padding:4px 10px;">+</button>' +
-          '</div>' +
-          '<div style="display:flex;align-items:center;gap:6px;">' +
-            '<a href="' + esc(pdfUrl) + '" download="' + esc(dlName) + '" class="ia-cb-filter-pill" style="text-decoration:none;background:#5B1A2A;color:#F3DC93;border-color:rgba(212,175,55,.55);">حفظ على الموبايل ⬇</a>' +
-            '<a href="' + esc(pdfUrl) + '" target="_blank" rel="noopener" class="ia-cb-filter-pill" style="text-decoration:none;">خارجي ↗</a>' +
+            '<a href="' + esc(pdfUrl) + '" download="' + esc(dlName) + '" class="ia-cb-filter-pill" style="text-decoration:none;background:#5B1A2A;color:#F3DC93;border-color:rgba(212,175,55,.55);font-size:11px;">حفظ على الموبايل ⬇</a>' +
+            '<a href="' + esc(pdfUrl) + '" target="_blank" rel="noopener" class="ia-cb-filter-pill" style="text-decoration:none;font-size:11px;">خارجي ↗</a>' +
           '</div>' +
         '</div>' +
-        '<div id="iaPdfCanvasWrap" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#110D10;border-radius:0;padding:4px 0 24px;display:flex;flex-direction:column;align-items:center;gap:8px;overflow-x:auto;">' +
-          '<div id="iaPdfLoader" style="padding:36px 12px;text-align:center;color:#F3DC93;font-size:13px;font-weight:700;">جاري تجهيز صفحات الكتاب للقراءة المباشرة...</div>' +
+        '<div id="iaPdfStage" style="flex:1;width:100%;height:100%;background:#110D10;position:relative;overflow:hidden;">' +
+          '<iframe id="iaGviewFrame" src="' + esc(gviewUrl) + '" title="' + esc(state.activeBook.title || 'PDF') + '" style="width:100%;height:100%;border:0;background:#fff;display:block;" allow="fullscreen"></iframe>' +
         '</div>';
 
-      (function mountPdfJs(url) {
-        var wrap = document.getElementById('iaPdfCanvasWrap');
-        var statusEl = document.getElementById('iaPdfStatus');
-        var loader = document.getElementById('iaPdfLoader');
-        var zoomScale = 1.0;
-        var pdfDocRef = null;
-        var rendered = {};
-
-        function loadLib(cb) {
-          if (window.pdfjsLib) { cb(); return; }
-          var s = document.createElement('script');
-          s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-          s.onload = function () {
-            window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-            cb();
-          };
-          s.onerror = function () {
-            if (loader) loader.innerHTML = 'تعذّر تحميل القارئ الداخلي. استخدم زر <b style="color:#fff;">حفظ على الموبايل ⬇</b> أو <b style="color:#fff;">خارجي ↗</b>.';
-          };
-          document.head.appendChild(s);
-        }
-
-        function renderPage(num, canvas) {
-          if (!pdfDocRef || rendered[num + '_' + zoomScale]) return;
-          rendered[num + '_' + zoomScale] = true;
-          pdfDocRef.getPage(num).then(function (page) {
-            var baseVp = page.getViewport({ scale: 1 });
-            var targetW = Math.max(340, wrap.clientWidth) * zoomScale;
-            var scale = targetW / baseVp.width;
-            var dpr = Math.max(2, Math.min(window.devicePixelRatio || 2, 3));
-            var vp = page.getViewport({ scale: scale });
-            canvas.width = Math.floor(vp.width * dpr);
-            canvas.height = Math.floor(vp.height * dpr);
-            canvas.style.width = Math.floor(vp.width) + 'px';
-            canvas.style.height = Math.floor(vp.height) + 'px';
-            var ctx = canvas.getContext('2d');
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            page.render({ canvasContext: ctx, viewport: vp });
-          }).catch(function () {});
-        }
-
-        function buildPages() {
-          if (!pdfDocRef || !wrap) return;
-          rendered = {};
-          wrap.innerHTML = '';
-          var total = pdfDocRef.numPages;
-          if (statusEl) statusEl.textContent = total + ' صفحة';
-          var observer = ('IntersectionObserver' in window) ? new IntersectionObserver(function (entries) {
-            entries.forEach(function (ent) {
-              if (ent.isIntersecting) {
-                var pNum = Number(ent.target.getAttribute('data-page'));
-                var cvs = ent.target.querySelector('canvas');
-                if (cvs) renderPage(pNum, cvs);
-              }
-            });
-          }, { root: wrap, rootMargin: '600px 0px' }) : null;
-
-          for (var i = 1; i <= total; i++) {
-            var holder = document.createElement('div');
-            holder.setAttribute('data-page', String(i));
-            holder.style.cssText = 'position:relative;background:#fff;border-radius:2px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.5);min-height:260px;width:fit-content;max-width:none;';
-            var cvs = document.createElement('canvas');
-            cvs.style.display = 'block';
-            cvs.style.imageRendering = 'auto';
-            var tag = document.createElement('div');
-            tag.textContent = i + ' / ' + total;
-            tag.style.cssText = 'position:absolute;bottom:6px;left:6px;background:rgba(15,10,14,.72);color:#F3DC93;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;';
-            holder.appendChild(cvs);
-            holder.appendChild(tag);
-            wrap.appendChild(holder);
-            if (i <= 2 || !observer) renderPage(i, cvs);
-            if (observer) observer.observe(holder);
+      var mode = 'gview';
+      var swBtn = document.getElementById('iaPdfSwitchBtn');
+      if (swBtn) {
+        swBtn.onclick = function () {
+          var stage = document.getElementById('iaPdfStage');
+          if (!stage) return;
+          if (mode === 'gview') {
+            mode = 'pdfjs';
+            swBtn.textContent = 'العودة للقارئ الرئيسي';
+            stage.style.overflow = 'auto';
+            stage.innerHTML = '<div id="iaPdfCanvasWrap" style="width:100%;min-height:100%;padding:6px 0 24px;display:flex;flex-direction:column;align-items:center;gap:8px;background:#110D10;"><div style="padding:30px;color:#F3DC93;font-weight:700;">جاري تحميل القارئ البديل...</div></div>';
+            var wrap = document.getElementById('iaPdfCanvasWrap');
+            var loadAndRender = function () {
+              window.pdfjsLib.getDocument({
+                url: pdfUrl,
+                cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/',
+                cMapPacked: true,
+                standardFontDataUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/standard_fonts/',
+                useSystemFonts: true
+              }).promise.then(function (doc) {
+                wrap.innerHTML = '';
+                var total = doc.numPages;
+                var rendered = {};
+                var renderOne = function (num, cvs, holder) {
+                  if (rendered[num]) return;
+                  rendered[num] = true;
+                  doc.getPage(num).then(function (page) {
+                    var baseVp = page.getViewport({ scale: 1 });
+                    var scale = Math.max(320, wrap.clientWidth) / baseVp.width;
+                    var dpr = Math.max(2, Math.min(window.devicePixelRatio || 2, 3));
+                    var vp = page.getViewport({ scale: scale });
+                    cvs.width = Math.floor(vp.width * dpr);
+                    cvs.height = Math.floor(vp.height * dpr);
+                    cvs.style.width = Math.floor(vp.width) + 'px';
+                    cvs.style.height = Math.floor(vp.height) + 'px';
+                    holder.style.height = Math.floor(vp.height) + 'px';
+                    var ctx = cvs.getContext('2d');
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                    page.render({ canvasContext: ctx, viewport: vp });
+                  });
+                };
+                var obs = ('IntersectionObserver' in window) ? new IntersectionObserver(function (ents) {
+                  ents.forEach(function (ent) {
+                    if (ent.isIntersecting) {
+                      renderOne(Number(ent.target.getAttribute('data-page')), ent.target.querySelector('canvas'), ent.target);
+                    }
+                  });
+                }, { root: stage, rootMargin: '600px 0px' }) : null;
+                for (var i = 1; i <= total; i++) {
+                  var h = document.createElement('div');
+                  h.setAttribute('data-page', String(i));
+                  h.style.cssText = 'position:relative;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.45);min-height:240px;';
+                  var c = document.createElement('canvas'); c.style.display = 'block';
+                  h.appendChild(c);
+                  wrap.appendChild(h);
+                  if (i <= 2 || !obs) renderOne(i, c, h);
+                  if (obs) obs.observe(h);
+                }
+              }).catch(function () {
+                wrap.innerHTML = '<div style="padding:28px;text-align:center;color:#FCA5A5;">تعذّر تحميل القارئ البديل. اضغط <a href="' + esc(pdfUrl) + '" download="' + esc(dlName) + '" style="color:#F3DC93;font-weight:900;">حفظ على الموبايل ⬇</a>.</div>';
+              });
+            };
+            if (window.pdfjsLib) loadAndRender();
+            else {
+              var s = document.createElement('script');
+              s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+              s.onload = function () {
+                window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                loadAndRender();
+              };
+              document.head.appendChild(s);
+            }
+          } else {
+            mode = 'gview';
+            swBtn.textContent = 'قارئ بديل';
+            stage.style.overflow = 'hidden';
+            stage.innerHTML = '<iframe id="iaGviewFrame" src="' + esc(gviewUrl) + '" title="' + esc(state.activeBook.title || 'PDF') + '" style="width:100%;height:100%;border:0;background:#fff;display:block;" allow="fullscreen"></iframe>';
           }
-        }
-
-        loadLib(function () {
-          window.pdfjsLib.getDocument({ url: url, withCredentials: false }).promise.then(function (doc) {
-            pdfDocRef = doc;
-            buildPages();
-            var zIn = document.getElementById('iaPdfZoomIn');
-            var zOut = document.getElementById('iaPdfZoomOut');
-            if (zIn) zIn.onclick = function () { zoomScale = Math.min(3.0, +(zoomScale + 0.25).toFixed(2)); buildPages(); };
-            if (zOut) zOut.onclick = function () { zoomScale = Math.max(0.75, +(zoomScale - 0.25).toFixed(2)); buildPages(); };
-          }).catch(function () {
-            if (loader) loader.innerHTML = 'تعذّر قراءة ملف PDF مباشرة. اضغط <a href="' + esc(url) + '" download="' + esc(dlName) + '" style="color:#F3DC93;font-weight:900;">حفظ على الموبايل ⬇</a> أو <a href="' + esc(url) + '" target="_blank" rel="noopener" style="color:#93C5FD;font-weight:900;">فتح خارجي ↗</a>.';
-            if (statusEl) statusEl.textContent = 'تعذّر التحميل';
-          });
-        });
-      })(pdfUrl);
+        };
+      }
     }
   }
 
