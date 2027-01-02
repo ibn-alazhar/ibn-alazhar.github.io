@@ -182,7 +182,7 @@
     if (el) {
       el.textContent = state.books.length > 0
         ? 'كلية اللغة العربية · ' + formatCount(state.books.length)
-        : 'كلية اللغة العربية · اختر الفرقة';
+        : 'اللغة العربية · اختر الفرقة';
     }
   }
 
