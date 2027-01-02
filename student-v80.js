@@ -459,17 +459,40 @@
     modal.querySelectorAll('.iav80-tab').forEach(function (t) { t.onclick = function () { openHub(t.getAttribute('data-tab')); }; });
   }
 
+  function playNotifChime() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      var ctx = new AC();
+      var now = ctx.currentTime;
+      [660, 880].forEach(function (freq, i) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + i * 0.14);
+        gain.gain.setValueAtTime(0.001, now + i * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.14 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.14);
+        osc.stop(now + i * 0.14 + 0.3);
+      });
+    } catch (e) {}
+  }
   window.__iaShowPhoneNotif = async function (title, bodyText) {
     try {
       if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      playNotifChime();
+      var opts = { body: bodyText, icon: 'icon-192.png', badge: 'icon-192.png', dir: 'rtl', lang: 'ar', silent: false, vibrate: [180, 90, 180], renotify: true, tag: 'ia-notif-' + Date.now() };
       if (navigator.serviceWorker && navigator.serviceWorker.ready) {
         var reg = await navigator.serviceWorker.ready;
         if (reg && reg.showNotification) {
-          await reg.showNotification(title, { body: bodyText, icon: 'icon-192.png', badge: 'icon-192.png', dir: 'rtl', lang: 'ar' });
+          await reg.showNotification(title, opts);
           return;
         }
       }
-      new Notification(title, { body: bodyText, icon: 'icon-192.png' });
+      new Notification(title, opts);
     } catch (e) {}
   };
   /* Check for new admin notifications & push to phone notification bar */
