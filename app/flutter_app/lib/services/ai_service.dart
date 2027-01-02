@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'supabase_service.dart';
@@ -69,30 +70,45 @@ class AiService {
   }) async {
     final session = SupabaseService.instance.client.auth.currentSession;
     if (session == null) {
-      throw Exception('سجّل دخولك أولًا لاستخدام مساعد ابن الأزهر الذكي.');
+      throw Exception('سجّل دخولك أولًا من تبويب ملفي لاستخدام مساعد ابن الأزهر الذكي.');
     }
 
     final uri = Uri.parse('${SupabaseConfig.url}/functions/v1/hyper-endpoint');
-    final res = await http.post(
-      uri,
-      headers: {
-        'Content-Type': 'application/json',
-        'apikey': SupabaseConfig.anonKey,
-        'Authorization': 'Bearer ${session.accessToken}',
-      },
-      body: jsonEncode({
-        'conversation_id': conversationId,
-        'mode': mode,
-        'tool': tool,
-        'subject': subject,
-        'dialect': dialect,
-        'message': message,
-        'attachments': attachments,
-        'use_rag': true,
-      }),
-    );
+    http.Response res;
+    try {
+      res = await http
+          .post(
+            uri,
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': SupabaseConfig.anonKey,
+              'Authorization': 'Bearer ${session.accessToken}',
+            },
+            body: jsonEncode({
+              'conversation_id': conversationId,
+              'mode': mode,
+              'tool': tool,
+              'subject': subject,
+              'dialect': dialect,
+              'message': message,
+              'attachments': attachments,
+              'use_rag': true,
+            }),
+          )
+          .timeout(const Duration(seconds: 45));
+    } on TimeoutException {
+      throw Exception('انتهى وقت الاتصال بالمساعد الذكي، جرّب تاني.');
+    } catch (_) {
+      throw Exception('تأكد من الاتصال بالإنترنت وحاول مرة أخرى.');
+    }
 
-    final data = jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
+    Map<String, dynamic> data;
+    try {
+      data = jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
+    } catch (_) {
+      throw Exception('وصل رد غير متوقع من الخادم (${res.statusCode}).');
+    }
+
     if (res.statusCode < 200 || res.statusCode >= 300) {
       throw Exception(data['error']?.toString() ?? 'تعذّر الاتصال بالمساعد الذكي.');
     }
