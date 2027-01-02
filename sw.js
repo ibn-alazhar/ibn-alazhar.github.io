@@ -1,5 +1,5 @@
 /* ابن الأزهر — Service Worker (v45: Zero-Downtime + Instant Assets) */
-const CACHE_NAME = 'sarh-alarabiya-v81.4';
+const CACHE_NAME = 'sarh-alarabiya-v81.5';
 const STATIC_ASSETS = [
   './',
   './index.html',
