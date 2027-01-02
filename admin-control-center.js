@@ -349,7 +349,17 @@
     if (document.getElementById('iaccFab')) return;
     injectStyles();
     var fab = document.createElement('button'); fab.id = 'iaccFab'; fab.type = 'button'; fab.innerHTML = '<span>⚙</span><span>مركز التحكم v80</span>';
-    document.body.appendChild(fab);
+    (function(el){
+      var bar = document.getElementById('iaV81Bar');
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'iaV81Bar';
+        var mainEl = document.querySelector('main');
+        if (mainEl && mainEl.parentNode) mainEl.parentNode.insertBefore(bar, mainEl);
+        else document.body.insertBefore(bar, document.body.firstChild);
+      }
+      bar.appendChild(el);
+    })(fab);
     var modal = document.createElement('div'); modal.id = 'iaccModal';
     modal.innerHTML = '<div class="iacc-shell"><div class="iacc-head"><div><div class="iacc-title">مركز التحكم المتكامل — Super Admin v80</div><div class="iacc-sub">متصل بـ Supabase platform_kv · كل الوحدات مفعّلة</div></div><button class="iacc-close" id="iaccCloseBtn">إغلاق</button></div>' +
       '<div class="iacc-tabs">' +
