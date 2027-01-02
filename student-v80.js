@@ -196,14 +196,22 @@
   }
 
   function renderNotifs() {
-    return state.loading ? '<div class="iav80-card iav80-muted">جاري تحميل الإشعارات...</div>' :
-      (state.notifs.length ? state.notifs.map(function (n) {
+    var perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+    var notifBar = '<div class="iav80-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+      '<div style="font-size:12px;">' +
+        (perm === 'granted' ? '✅ إشعارات شريط الموبايل مفعّلة' : perm === 'denied' ? '⚠ الإشعارات مرفوضة من إعدادات المتصفح' : 'فعّل الإشعارات لتصلك تنبيهات المنصة في شريط هاتفك') +
+      '</div>' +
+      (perm === 'default' ? '<button class="iav80-like" id="iav80EnableNotifBtn">تفعيل</button>' : '') +
+      (perm === 'granted' ? '<button class="iav80-like" id="iav80TestNotifBtn">تجربة</button>' : '') +
+    '</div>';
+    return notifBar + (state.loading ? '<div class="iav80-card iav80-muted">جاري تحميل الإشعارات...</div>' :
+      ((state.notifs.length ? state.notifs.map(function (n) {
         return '<div class="iav80-card">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;"><strong style="color:#F3DC93;font-size:13.5px;">' + esc(n.title) + '</strong><span class="iav80-pill">' + esc(n.cat || 'إشعار') + '</span></div>' +
           '<div style="margin-top:6px;font-size:13px;line-height:1.5;">' + esc(n.body) + '</div>' +
           '<div class="iav80-muted" style="margin-top:5px;">' + esc((n.ts || '').slice(0, 16).replace('T', ' ')) + '</div>' +
         '</div>';
-      }).join('') : '<div class="iav80-card iav80-muted">لا توجد إشعارات جديدة من الإدارة حالياً.</div>');
+      }).join('') : '<div class="iav80-card iav80-muted">لا توجد إشعارات جديدة من الإدارة حالياً.</div>')));
   }
 
   function renderSupport() {
@@ -314,6 +322,17 @@
       renderBody();
     };
 
+    var enN = body.querySelector('#iav80EnableNotifBtn');
+    if (enN) enN.onclick = async function () {
+      if (!('Notification' in window)) return;
+      var p = await Notification.requestPermission();
+      state.msg = p === 'granted' ? 'تم تفعيل إشعارات شريط الهاتف ✅' : 'لم يتم منح صلاحية الإشعارات.';
+      renderBody();
+    };
+    var tN = body.querySelector('#iav80TestNotifBtn');
+    if (tN) tN.onclick = function () {
+      window.__iaShowPhoneNotif('منصة ابن الأزهر', 'الإشعارات شغّالة بنجاح على هاتفك ✓');
+    };
     var addN = body.querySelector('#iav80AddNote');
     if (addN) addN.onclick = function () {
       var t = (body.querySelector('#iav80NoteTitle').value || '').trim().slice(0, 80);
@@ -440,6 +459,33 @@
     modal.querySelectorAll('.iav80-tab').forEach(function (t) { t.onclick = function () { openHub(t.getAttribute('data-tab')); }; });
   }
 
+  window.__iaShowPhoneNotif = async function (title, bodyText) {
+    try {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+        var reg = await navigator.serviceWorker.ready;
+        if (reg && reg.showNotification) {
+          await reg.showNotification(title, { body: bodyText, icon: 'icon-192.png', badge: 'icon-192.png', dir: 'rtl', lang: 'ar' });
+          return;
+        }
+      }
+      new Notification(title, { body: bodyText, icon: 'icon-192.png' });
+    } catch (e) {}
+  };
+  /* Check for new admin notifications & push to phone notification bar */
+  setTimeout(async function () {
+    try {
+      if (!('Notification' in window) || Notification.permission !== 'granted' || !window.__iaKvGet) return;
+      var list = await window.__iaKvGet('notifications_feed', []);
+      if (!Array.isArray(list) || !list.length) return;
+      var latest = list[0];
+      var lastId = localStorage.getItem('ia_last_notif_id_v81');
+      if (latest && latest.id && latest.id !== lastId) {
+        localStorage.setItem('ia_last_notif_id_v81', latest.id);
+        window.__iaShowPhoneNotif(latest.title || 'إشعار جديد — ابن الأزهر', latest.body || '');
+      }
+    } catch (e) {}
+  }, 4000);
   window.IA_STUDENT_V80 = { open: openHub };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
   else mount();
