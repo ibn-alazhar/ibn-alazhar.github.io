@@ -21,26 +21,44 @@ class _AiScreenState extends State<AiScreen> {
   bool _loading = false;
   Map<String, String>? _pendingImage;
 
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
   Future<void> _pickImage() async {
-    final picker = ImagePicker();
-    final file = await picker.pickImage(source: ImageSource.gallery, imageQuality: 80);
-    if (file == null) return;
-    final bytes = await file.readAsBytes();
-    setState(() {
-      _pendingImage = {
-        'type': 'image',
-        'mime_type': 'image/jpeg',
-        'base64': base64Encode(bytes),
-        'name': file.name,
-      };
-    });
+    try {
+      final picker = ImagePicker();
+      final file = await picker.pickImage(source: ImageSource.gallery, imageQuality: 80);
+      if (file == null) return;
+      final bytes = await file.readAsBytes();
+      if (!mounted) return;
+      setState(() {
+        _pendingImage = {
+          'type': 'image',
+          'mime_type': 'image/jpeg',
+          'base64': base64Encode(bytes),
+          'name': file.name,
+        };
+      });
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تعذّر اختيار الصورة، جرّب صورة تانية.')),
+      );
+    }
   }
 
   Future<void> _send() async {
-    final text = _controller.text.trim();
-    if (text.isEmpty || _loading) return;
+    if (_loading) return;
+    final rawText = _controller.text.trim();
+    final hasImage = _pendingImage != null;
+    if (rawText.isEmpty && !hasImage) return;
+
+    final text = rawText.isEmpty ? 'اشرح محتوى الصورة المرفقة بالتفصيل.' : rawText;
     _controller.clear();
-    final attachments = _pendingImage != null ? [_pendingImage!] : <Map<String, String>>[];
+    final attachments = hasImage ? [_pendingImage!] : <Map<String, String>>[];
     setState(() {
       _loading = true;
       _pendingImage = null;
@@ -56,6 +74,7 @@ class _AiScreenState extends State<AiScreen> {
         attachments: attachments,
       );
       _conversationId = res.conversationId.isNotEmpty ? res.conversationId : _conversationId;
+      if (!mounted) return;
       setState(() {
         _messages.add(_ChatBubble(
           isUser: false,
@@ -65,6 +84,7 @@ class _AiScreenState extends State<AiScreen> {
         ));
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _messages.add(_ChatBubble(isUser: false, text: e.toString().replaceFirst('Exception: ', ''), isError: true));
       });
